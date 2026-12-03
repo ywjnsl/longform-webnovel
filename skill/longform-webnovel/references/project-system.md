@@ -98,6 +98,16 @@
 
 `cast-arcs.json` 不复制人物正史。稳定人设放在 `characters.md`；当前弧光与关系变化按 [supporting-cast.md](supporting-cast.md) 记录。迁移前旧章可标记为未审计，新章必须随章节快照同步。
 
+### 状态 JSON 的枚举硬约束（校验器强校验）
+
+三个状态快照的枚举值写错会被 `validate_project.py` 直接判错，手工构造时按下面的合法集合填写：
+
+- `threads.json`：`kind` 用 `main`/`subplot`/`promise`/`foreshadow`；`status` 用 `open`/`advanced`/`deferred`/`resolved`/`transformed`；`dueWindow` 是整数 `[起, 止]` 且起≤止，活跃线不能缺。字段细则见上文。
+- `rewards.json`：`level` 用 `small`/`major`；`status` 用 `planned`/`delivered`/`needs-review`；`rewardType` 用 `power`/`status`/`relationship`/`truth`/`resource`/`revenge`/`emotional`/`escape`/`achievement`/`other`（未完成计划可 `unassigned`）。`small` 至少一项 `stateDeltas`，`major` 至少两项且必须有具体 `cost`。
+- `cast-arcs.json`：`tier` 用 `anchor`/`recurring`/`cameo`；`narrativeRole` 用 `ally`/`rival`/`antagonist`/`foil`/`mentor`/`family`/`romantic`/`civilian`/`other`；`status` 用 `active`/`deferred`/`resolved`/`departed`/`dead`；`arcPhase` 用 `none`/`setup`/`pressure`/`choice`/`consequence`/`changed`/`closed`，非 cameo 角色必须有活跃 `arcPhase`。`presence` 的 `state` 用 `onstage`/`offline`，`return` 用 `continues`/`later-volume`/`closed`。
+
+**证据逐字约束**：`rewards.beats[].evidence` 与审稿报告里的 `evidence` 必须是对应章节正文的逐字子串，校验器会在正文里核对。写成概括、加章号标注或用指标字符串替代都会判错。短故事分节正文带 `N.` 标记时，证据取正文里的真实句子，不要把标记一起写进去。
+
 `threads.json` 中每条线索至少包含：
 
 - `id`：稳定且唯一；
