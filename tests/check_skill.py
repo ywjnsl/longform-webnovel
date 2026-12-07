@@ -53,7 +53,7 @@ def main() -> None:
         for script in SCRIPT_RE.findall(content):
             assert (SKILL / "scripts" / script).is_file(), f"Missing script referenced by {document}: {script}"
 
-    references = {path.resolve() for path in (SKILL / "references").glob("*.md")}
+    references = {path.resolve() for path in (SKILL / "references").rglob("*.md")}
     orphaned = sorted(str(path.relative_to(SKILL.resolve())) for path in references - visited)
     assert not orphaned, f"References unreachable from SKILL.md: {orphaned}"
     print(f"Skill structure is valid ({len(visited)} routed documents, {link_count} local links)")

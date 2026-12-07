@@ -14,7 +14,7 @@
 
 ## 主要能力
 
-新增 `novella` 短中篇模式：默认目标约 5万字（参考 3万–10万字，可调整），先确定结局、代价和人物归宿，再规划全书阶段与必要副线。正文连续写到约 2500 字切章，阶段可跨章，不按章号安排转折，不要求固定章数。每章正式入库时执行自然度检查与全部审稿，有成立问题才定向改稿，完结需通过全文终审并满足明确字数下限。详见 [短中篇规则](skill/longform-webnovel/references/novella.md)。
+新增 `novella` 短中篇模式：默认目标约 5万字（参考 3万–10万字，可调整），先确定结局、代价和人物归宿，再规划全书阶段与必要副线。正文连续写到约 2500 字切章，阶段可跨章，不按章号安排转折，不要求固定章数。每章正式入库时执行自然度检查与全部审稿，有成立问题才定向改稿，完结需通过全文终审并满足明确字数下限。详见 [短中篇规则](skill/longform-webnovel/references/workflow/novella.md)。
 
 ```bash
 python3 skill/longform-webnovel/scripts/init_project.py \
@@ -73,10 +73,17 @@ $longform-webnovel 帮我策划一部可以长期连载但不注水的中文网�
 ## 仓库结构
 
 ```text
-skill/longform-webnovel/   可安装的 Codex Skill
-cursor-skill/              Cursor 发现用入口，指向 Codex 目录
-tests/                     集成与结构测试
-.github/workflows/         GitHub Actions
+skill/longform-webnovel/              可安装的 Skill
+  references/workflow/                流程、项目、篇幅、提交
+  references/writing/                 正文、场面、声音、自然化
+  references/story/                   人物、延伸、兑现、题材
+  references/fanqie/                  番茄签约、人物、一致、新书、改稿、入口
+  references/review/                  审稿门禁、自然度审稿、润色节点
+  references/publishing/              市场、书名封面、发布数据、参考再创作
+  scripts/  templates/  tests/
+cursor-skill/                         Cursor 发现用入口，指向 Codex 目录
+tests/                                集成与结构测试
+.github/workflows/                    GitHub Actions
 ```
 
 运行测试：
