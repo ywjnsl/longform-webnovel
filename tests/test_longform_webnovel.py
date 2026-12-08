@@ -929,6 +929,15 @@ def test_short_story_market_boundary(base: Path) -> None:
     errors = json.loads(run(sys.executable, str(SCRIPTS / "market_brief.py"), "--project", str(project), "--snapshot", str(wrong_source_path), expect=1).stdout)["errors"]
     assert any("source #1 must use contentForm=short-story" in error for error in errors)
 
+    longform_board = json.loads(json.dumps(snapshot, ensure_ascii=False))
+    longform_board["scope"]["ranking"] = "番茄阅读榜"
+    longform_board["sources"][0]["title"] = "男频阅读榜"
+    longform_board["sources"][1]["title"] = "女频阅读榜"
+    longform_board_path = base / "longform-board-as-short-story.json"
+    write_json(longform_board_path, longform_board)
+    errors = json.loads(run(sys.executable, str(SCRIPTS / "market_brief.py"), "--project", str(project), "--snapshot", str(longform_board_path), expect=1).stdout)["errors"]
+    assert any("短故事 or 短篇" in error for error in errors)
+
 
 def make_story_project(path: Path, title: str, contract: str, characters: str) -> None:
     write_json(path / "project.json", {"title": title})

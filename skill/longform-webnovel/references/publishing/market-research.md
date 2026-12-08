@@ -4,7 +4,7 @@
 
 市场研究是可选的定位输入，不是写正文、定书名或提交章节的前置许可。仅研究公开可访问页面，记录访问日期和 URL。观察读者承诺、品类密度、包装方式与差异化空间，不复制样本作品的书名、人设、专有机制、表达或情节组合。
 
-研究结果有时效性。只写当前样本能支持的结论，严格分开可观察事实与推断；每条推断标记 `low`、`medium` 或 `high` 置信度。无法访问实时页面时明确说明，不凭记忆伪造榜单。
+研究结果有时效性。只写当前样本能支持的结论，严格分开可观察事实与推断；每条推断标记 `low`、`medium` 或 `high` 置信度。无法访问实时页面时明确说明，不凭记忆伪造榜单。扫榜按下一节取第三方公开榜，不把静态题材公式或某一次起点月票数字写成当天热度。
 
 ## 最小样本
 
@@ -19,7 +19,42 @@
 
 `fanqie-short-story` 项目必须使用短故事专属页面、短故事频道、短故事活动或作者明确提供的后台“热门故事”观察作为主要选题证据。长篇原创榜、长篇阅读榜和长篇在读人数只能作为邻近题材旁证，不能据此声称“这是当前短故事热门题材”。
 
-快照的 `scope.contentForm` 必须标明 `short-story`、`longform` 或 `mixed`。短故事项目归档时必须为 `short-story`；每个样本所引用来源也必须标明 `contentForm: short-story`。无法获得至少 5 个可核查短故事样本时，明确报告证据不足，先给探索性候选，不制造“热门”结论。
+快照的 `scope.contentForm` 必须标明 `short-story`、`longform` 或 `mixed`。短故事项目归档时必须为 `short-story`；每个样本所引用来源也必须标明 `contentForm: short-story`。`scope.ranking` 或至少一条来源标题里要出现「短故事」或「短篇」，`market_brief.py` 会拒绝只有长篇榜名的短故事快照。无法获得至少 5 个可核查短故事样本时，明确报告证据不足，先给探索性候选，不制造“热门”结论。
+
+## 扫榜
+
+用户要求扫榜、看什么火，或题材竞争不明时读本节。扫榜仍是可选定位，不阻断写作。本技能不自带爬虫。取数用下面的第三方公开工具，把输出落成带日期的快照，再按「快照结构」归档。工具没跑通就写证据不足，不用记忆、内置比例表或长篇榜补成「当前热门」。
+
+公开榜单页没有付费转化率、开头原句、结局是 HE 还是 BE、对话占比。这些字段不要补。字体没解开的书名（页面上是方框或私有区字符）不计入那 5 部样本。
+
+### 长篇
+
+`serial`、`novella`，以及按番茄长篇投稿时，用长篇榜。
+
+番茄优先用能解开字体的工具，三选一：
+
+- [fanqie-rank-scout](https://github.com/xiaomomini/fanqie-rank-scout)：零依赖命令扫男频/女频的阅读榜和新书榜，书名从书籍详情页补回。也可作为 MCP。页面只给前 10。阅读榜是 30 万字以上，新书榜是 30 万字以下。
+- [fanqie-radar](https://github.com/WindXRan/fanqie-radar)：同一组四个榜、约 74 个分类，大约一分钟扫完。
+- 番茄公开接口 `/api/rank/category/list`。 [fanqie-novel-rank](https://jindage.com/skills/fanqie-novel-rank) 和 [novel-workbench](https://github.com/comeding/novel-workbench) 已封装。请求必须带 `gender` 和 `rankMold`。少了这两个参数时接口仍返回成功，内容却是阅读榜。
+
+起点、七猫、晋江、刺猬猫的长篇榜用 [oh-story-claudecode](https://github.com/worldwonderer/oh-story-claudecode) 的 `story-long-scan`。起点月票和畅销是付费长篇口径。
+
+[fanqie-rank-scout 每日页](http://byaway.cc.cd/rank/) 上的 14 天在读、收藏率等整数，来自仓库外的签名采集，本地那条零依赖命令复现不了。引用这些列时，来源写成该每日页，不要写成 CLI 扫出来的。
+
+### 短故事
+
+`fanqie-short-story` 的主要证据只来自短故事频道。
+
+- [FanqieRankTracker](https://github.com/wen1701/FanqieRankTracker) 的短篇推荐：按题材标签实时读短故事，有封面、摘要、阅读时长和互动数。这是打开页面时的标签列表，不落盘，也没有多日名次。快照写访问日期和标签名。
+- fanqie-rank-scout 每日页里的「短篇」TOP50。本地 CLI 默认的四个榜不是这个短篇榜。
+
+作者贴来的短故事后台或榜单截图可以当来源，逐条记下书名、标签和页面上看得见的数字。
+
+下面这些不能单独支撑「当前短故事热门」：番茄阅读榜、番茄新书榜、起点月票、七猫长篇榜。`story-short-scan` 写明番茄短篇、七猫短篇和知乎盐言没有采集脚本；点众和黑岩采的是在架书目，不是热度榜，黑岩还要登录。它们只能作旁证，`contentForm` 标 `longform` 或 `mixed`，并且不能替代上面的短故事样本。
+
+### 落进快照
+
+每条样本保留工具给出的书名、榜单名、名次或在读、字数、抓取时间和来源 URL。`observedSignals` 只写这些看得见的字段。同一天的切片不能写成长期定律。
 
 ## 快照结构
 

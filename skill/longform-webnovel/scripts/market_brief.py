@@ -16,7 +16,22 @@ from webnovel_io import CURRENT_PROJECT_SCHEMA, backup_files, load_json, utc_now
 
 VALID_CONFIDENCE = {"low", "medium", "high"}
 VALID_CONTENT_FORMS = {"short-story", "longform", "mixed"}
+SHORT_EVIDENCE_MARKERS = ("短故事", "短篇")
 SAFE_NAME_RE = re.compile(r"[^a-z0-9-]+")
+
+
+def short_story_evidence_text(snapshot: dict) -> str:
+    scope = snapshot.get("scope") if isinstance(snapshot.get("scope"), dict) else {}
+    parts: list[str] = []
+    ranking = scope.get("ranking") if isinstance(scope, dict) else None
+    if isinstance(ranking, str):
+        parts.append(ranking)
+    sources = snapshot.get("sources")
+    if isinstance(sources, list):
+        for source in sources:
+            if isinstance(source, dict) and isinstance(source.get("title"), str):
+                parts.append(source["title"])
+    return "\n".join(parts)
 
 
 def concrete(value: object) -> bool:
@@ -60,6 +75,8 @@ def validate_snapshot(snapshot: dict, project_mode: str = "serial") -> list[str]
             errors.append("scope.contentForm must be short-story, longform, or mixed")
         if project_mode == "fanqie-short-story" and content_form != "short-story":
             errors.append("fanqie-short-story projects require scope.contentForm=short-story; longform or mixed rankings are supporting evidence only")
+        if project_mode == "fanqie-short-story" and not any(marker in short_story_evidence_text(snapshot) for marker in SHORT_EVIDENCE_MARKERS):
+            errors.append("fanqie-short-story snapshots must name 短故事 or 短篇 in scope.ranking or a source title; a longform board cannot be the short-story sample")
 
     sources = snapshot.get("sources")
     source_urls: set[str] = set()
