@@ -54,7 +54,7 @@
 - `timeline.md`：已发生事件的时间顺序，只记录正史。
 - `series-map.md`：长篇保存可收束主线与远期选择；短故事保存单一主承诺和结局边界。
 - `current-volume.md`：长篇保存当前卷；短故事保存全文有限结构。
-- `rolling-outline.md`：长篇保留接下来几个事件与因果顺序，约5–10章只估计工作量；短故事覆盖全部剩余分节。
+- `rolling-outline.md`：长篇保留接下来几个事件与因果顺序，约5–10章只估计工作量；短故事只记还没写完的事和还剩多少字。
 - `current-arc.md`：当前未完成弧的目标、估计章窗和还差什么；章不是收束单位。
 - `cast/{id}/`：角色稳定人设与隔离情绪状态。主角用 `ensemble.protagonistId`，不要占用 `cast-arcs` 保留 id `protagonist`。
 - `story-state.json`：当前章结束时的机器可读快照。
@@ -72,9 +72,9 @@
 
 ## 状态规则
 
-`project.json` 是提交索引。`storyMode` 使用 `serial`、`fanqie-short-story` 或 `novella`；旧项目缺失时按 `serial`。`targetChapterChars` 在长篇与短中篇中是正文切分阈值，不是单章创作目标。`ensemble` 保存群像仿真开关、主角ID、同时上场上限和合同强制起点；探索拍数字段保留兼容，不限定正文拍数或章尾。短故事以 `shortStory` 保存目标总字符数、预计分节数、创作状态和结尾类型，详见 [length-modes.md](length-modes.md)。短中篇以 `finiteStory` 保存全书目标、可选最低字数、状态和结尾类型，详见 [novella.md](novella.md)，不设置必须写满的章节数。`lastCommittedChapter` 只能指向正文和状态都已完成的章。`latestDraftChapter` 可以领先，表示存在未提交正文。
+`project.json` 是提交索引。`storyMode` 使用 `serial`、`fanqie-short-story` 或 `novella`；旧项目缺失时按 `serial`。`targetChapterChars` 在长篇与短中篇中是正文切分阈值，不是单章创作目标。`ensemble` 保存群像仿真开关、主角ID、同时上场上限和合同强制起点；探索拍数字段保留兼容，不限定正文拍数或章尾。短故事以 `shortStory` 保存目标总字符数、创作状态和结尾类型，详见 [length-modes.md](length-modes.md)。`plannedSections` 只是旧校验脚本还在读的数字，不是情节单位。短中篇以 `finiteStory` 保存全书目标、可选最低字数、状态和结尾类型，详见 [novella.md](novella.md)，不设置必须写满的章节数。`lastCommittedChapter` 只能指向正文和状态都已完成的章。`latestDraftChapter` 可以领先，表示存在未提交正文。
 
-短中篇沿用这些目录：`series-map.md` 存全书终点、副线与人物归宿，`current-volume.md` 存全书阶段，`rolling-outline.md` 保留剩余阶段并只细化当前事件。阶段不绑定章号，不执行长篇 3/5 段周期或短故事的分节编号锚点；结局交付才允许完结。完成状态和全文终审的公共检查在有限篇幅模式间共用，旧短故事字段保持兼容。
+短中篇沿用这些目录：`series-map.md` 存全书终点、副线与人物归宿，`current-volume.md` 存全书阶段，`rolling-outline.md` 保留剩余阶段并只细化当前事件。阶段不绑定章号，不执行长篇 3/5 段周期，也不把短故事按分节编号派戏；结局交付才允许完结。完成状态和全文终审的公共检查在有限篇幅模式间共用，旧短故事字段保持兼容。
 
 `chapters/` 里的正文章节只使用 `第NNNN章-标题.txt`。正文是纯文本，不加 Markdown 标题；需要章名时，首行写成 `第NNNN章 标题`。不要再生成章节 `.md`。审稿说明、交接和设定文档仍用 Markdown。
 
@@ -106,7 +106,7 @@
 - `rewards.json`：`level` 用 `small`/`major`；`status` 用 `planned`/`delivered`/`needs-review`；`rewardType` 用 `power`/`status`/`relationship`/`truth`/`resource`/`revenge`/`emotional`/`escape`/`achievement`/`other`（未完成计划可 `unassigned`）。`small` 至少一项 `stateDeltas`，`major` 至少两项且必须有具体 `cost`。
 - `cast-arcs.json`：`tier` 用 `anchor`/`recurring`/`cameo`；`narrativeRole` 用 `ally`/`rival`/`antagonist`/`foil`/`mentor`/`family`/`romantic`/`civilian`/`other`；`status` 用 `active`/`deferred`/`resolved`/`departed`/`dead`；`arcPhase` 用 `none`/`setup`/`pressure`/`choice`/`consequence`/`changed`/`closed`，非 cameo 角色必须有活跃 `arcPhase`。`presence` 的 `state` 用 `onstage`/`offline`，`return` 用 `continues`/`later-volume`/`closed`。
 
-**证据逐字约束**：`rewards.beats[].evidence` 与审稿报告里的 `evidence` 必须是对应章节正文的逐字子串，校验器会在正文里核对。写成概括、加章号标注或用指标字符串替代都会判错。短故事分节正文带 `N.` 标记时，证据取正文里的真实句子，不要把标记一起写进去。
+**证据逐字约束**：`rewards.beats[].evidence` 与审稿报告里的 `evidence` 必须是对应章节正文的逐字子串，校验器会在正文里核对。写成概括、加章号标注或用指标字符串替代都会判错。证据取正文里的真实句子。短故事不要为了分节去写 `N.` 标记。
 
 `threads.json` 中每条线索至少包含：
 

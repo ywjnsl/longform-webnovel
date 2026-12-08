@@ -46,7 +46,7 @@ staging/
 
 `serial`、`novella` 的 `targetChapterChars` 是连续正文的切分阈值，不是必须填满的章节配额。达到约2500有效字，在完整句子或段落间切出下一章是正常分章；不要求新章先有独立的因果职责、入口、转折或自然收束。切点处事情未完就保留未完，尾后文字留给下一片，不改写、不丢失，也不在前片补结局。逐片审稿和提交，只把该片已发生的事实写入状态；滚动事件纲保留尚未完成的同一事件。
 
-`fanqie-short-story` 增加分节仍按全文结构说明职责与前后关系，并更新 `shortStory.plannedSections`；不要只添标题伪造新内容。三种模式均同步实际章号、爽点账本和状态；只有改动主承诺、结局或主要矛盾才按重大决策流程处理，正常字数切章不因此要求重新规划情节。
+`fanqie-short-story` 篇幅不对时改这一篇的疏密，不靠增加分节加长，也不要只添标题伪造新内容。`plannedSections` 不是情节预算。三种模式均同步实际进度、爽点账本和状态；只有改动主承诺、结局或主要矛盾才按重大决策流程处理，长篇正常字数切章不因此要求重新规划情节。
 
 ### 提交门禁的实现门槛（实测踩坑清单）
 
@@ -56,7 +56,7 @@ staging/
 - **正史模板占位符必须在提交前填成正文事实**：`canon/story-contract.md`、`canon/characters.md`、`canon/world.md`、`canon/laws.md`、`planning/current-volume.md`、`planning/rolling-outline.md`、`planning/current-arc.md`、`planning/series-map.md` 等若仍留「待填写」「待确认」「待规划」，校验拦截。新建项目后先把这些模板按已有正文填实，不要带着空纲走到提交。`canon/publishing-package.md` 可保留 `unconfirmed` 状态，但要清掉占位符文字。
 - **章号必须对齐**：`project.json` 的 `latestDraftChapter` 与 `lastCommittedChapter` 要等于本次提交章号；普通提交只允许从最后已提交章正好前进一章，跳章会被拒。修订旧章才用 `--allow-revision`。
 - **证据必须是正文逐字子串**：审稿 finding、`rewards.beats[].evidence` 等要能在对应章节原文里逐字找到。指标字符串（如"句长偏匀质"）或事后加的章节标注都不算证据；lint 报出 finding 时，从正文里挑一句真实短句作为证据写进报告，不要写死 `findings: []`，也不要为过检机械改句。枚举与必填字段见 [project-system.md](project-system.md) 与 [reward-system.md](../story/reward-system.md)。
-- **字数口径**：`project.json.totalContentChars` 用 `chapter_metrics.py` 的 `contentChars` 逐章累加，不能用含 `N.` 分节标记的裸字符数，也不能用裸字符数替换整本总量。修订旧章用新旧 `contentChars` 差值更新。
+- **字数口径**：`project.json.totalContentChars` 用 `chapter_metrics.py` 的 `contentChars` 逐章累加，不能用把标题和标记算进去的裸字符数，也不能用裸字符数替换整本总量。修订旧章用新旧 `contentChars` 差值更新。
 - **终审哈希用专用算法**：`reviews/final-review.json` 的 `reviewedTextSha256` 不是全文直接哈希，算法见 [review-system.md](../review/review-system.md) 的终审部分。
 - **提交失败会残留锁**：`.webnovel/commit.lock` 记录 PID。正常报错会回滚并清锁；进程被强制中断时会留下陈旧锁，导致下次提交被拒。重试前确认锁里的 PID 已不存在，再删除该锁；进程仍存活时不要删。恢复流程见下文。
 

@@ -11,7 +11,7 @@
 1. 读取用户提供的正文、目标、风格和必要前后文；缺少影响本次结果的关键信息才询问。试写可使用暂定人物和书名，不先做市场、包装、角色意图 JSON 或项目初始化。
 2. 按本次范围直接写作、审读或局部修改。候选放在用户指定位置；已有正式项目时默认放 `drafts/`，不覆盖 `chapters/`，不更新正史、正式章号或完成字数。用户直接要求修正正式文件时按正式流程处理。**若轻流程试写万字左右的完整短故事，严禁在单次工具调用里一口气从头写到结局再去中间插段扩写**（单次生成必会写成四千字梗概转述，事后插段又会变成高 AIGC 值的注水块）；必须按事件推进拆成 3–4 次连续写作追加到同一 `.txt` 文件（每次写透 1–2 个实时双引号交锋与中途卡壳的场面，约 2500–3500 字，最后一次再收尾），让初稿第一遍就长够篇幅。
 3. 检查本次目标、事实与指代、必要接续及原有声音。长篇试写按实际需要使用切章工具；没有具体问题就保留原文。轻流程不要求生成三份审稿 JSON 或模拟多轮审稿，不能宣称已经通过正式门禁。
-4. 交付正文或候选与必要说明。用户要采用入库时，复用有效候选，执行完整审稿和提交事务；不因进入正式流程重新生成已认可正文。轻流程不能用来规避正式入库校验。
+4. 交付正文或候选与必要说明。用户要的是一篇完结短故事时，交稿前核对主承诺已经落地：人最后在哪里、关系落成了什么，都能从正文指出来。还停在车上、门口、半路，或已经说出口的住处还没进去，继续写完再交，不能把中途停顿当成结局。用户要采用入库时，复用有效候选，执行完整审稿和提交事务；不因进入正式流程重新生成已认可正文。轻流程不能用来规避正式入库校验。
 
 ### 正式入库与发布准备
 
@@ -23,7 +23,7 @@
 
 1. 若用户未指定项目路径，在当前工作目录下使用安全的作品名创建项目文件夹。
 2. 只询问无法合理推断且会改变作品方向的信息。通常一次收集：故事种子、希望避免的内容、主角初始困境。题材可以由故事种子推导，也可以给出 3 个差异明显的方案让作者选择。
-3. 确认 `serial`、`fanqie-short-story` 或 `novella`，提出简短的故事合同，并按 [style-system.md](../writing/style-system.md) 给出 2–4 个适配的语言风格选项。用户指定作者时先做手法转译卡；用户提供亲手改稿或原创样本时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 提取有逐字证据的个人声音规则。短故事还需确认目标总长度、预计分节和结尾类型；短中篇确认全书目标、明确下限（若有）、结局选择与代价、人物归宿及必要副线，不预设必须写满的章数。
+3. 确认 `serial`、`fanqie-short-story` 或 `novella`，提出简短的故事合同，并按 [style-system.md](../writing/style-system.md) 给出 2–4 个适配的语言风格选项。用户指定作者时先做手法转译卡；用户提供亲手改稿或原创样本时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 提取有逐字证据的个人声音规则。短故事还需确认目标总长度和结尾类型，按这个字数规划一整篇，不预排分节；短中篇确认全书目标、明确下限（若有）、结局选择与代价、人物归宿及必要副线，不预设必须写满的章数。
 4. 用户要求市场定位或题材竞争不明时，按 [market-research.md](../publishing/market-research.md) 研究公开来源；正式建项前先把快照保存在项目外的临时工作目录，不能成为迟迟不写的借口。短故事必须以短故事专属样本为主要证据，长篇榜只能作为旁证，不能据此宣称短故事热门。新书设定按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 核对：有先例就要写出可观察的微创新，读者不能预判后文每一拍。
 5. 用户同时要求发布包装时，按 [publishing-package.md](../publishing/publishing-package.md) 生成适量候选书名（可参考 8–12 个），筛出 3 个做公开精确检索；为推荐书名提供封面主提示词、负面提示词，并按 [cover-typography.md](../publishing/cover-typography.md) 给出 3 个结构明显不同的书名字效方向，推荐其中 1 个，写清断行、字形骨架、笔画性格、材质、描边层、投影/立体深度、占比、安全区和主体遮挡关系。将候选合同或项目运行 `story_overlap.py`，与作者同一作品库中的历史项目比较；高风险时重做人物、关系、核心危机或解决机制，除非作者确认是同世界观续作。
 6. 对齐故事合同、第一卷重大设计和语言风格；已有授权直接沿用。终选书名、简介和封面仅在本次处理包装时一并确认。卷纲先写卷末不可逆状态差，再倒推必须先发生的选择；有金手指时先回答 [continuation-engine.md](../story/continuation-engine.md) 的四问。不要在确认前批量写正文。
@@ -33,8 +33,8 @@
 python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书名> --style <风格标识> --mode <模式> --protagonist-id <id> --protagonist-name <姓名>
 ```
 
-8. 本次完成整套发布包装时，用 `publishing_package.py` 保存公开检索记录与封面提示词；否则保留 `publishingPackage.status = unconfirmed`。若第 4 步生成了市场快照，用 `market_brief.py` 归档到项目。将确认内容和已作出的重大选择写入故事合同及决策记录，建立主要人物、分层配角、世界规则与 `canon/laws.md`，填主角 `cast/{id}/SKILL.md` 和 `planning/current-arc.md`。长篇规划当前卷和接下来几个事件，约5–10章只作工作量估计，不分派各章剧情；短故事按 [length-modes.md](length-modes.md) 规划全文剩余分节。
-9. 运行 `plan_cadence.py --write`。长篇只记下贯穿线的兑现间隔，不按章号预写未来 15 章的情节或兑现；短故事按预计总分节建立全文比例结构锚点。补全每个锚点的回报类型、铺垫和代价。
+8. 本次完成整套发布包装时，用 `publishing_package.py` 保存公开检索记录与封面提示词；否则保留 `publishingPackage.status = unconfirmed`。若第 4 步生成了市场快照，用 `market_brief.py` 归档到项目。将确认内容和已作出的重大选择写入故事合同及决策记录，建立主要人物、分层配角、世界规则与 `canon/laws.md`，填主角 `cast/{id}/SKILL.md` 和 `planning/current-arc.md`。长篇规划当前卷和接下来几个事件，约5–10章只作工作量估计，不分派各章剧情；短故事按 [length-modes.md](length-modes.md) 用目标字数安排全文起伏，不预排剩余分节。
+9. 运行 `plan_cadence.py --write`。长篇只记下贯穿线的兑现间隔，不按章号预写未来 15 章的情节或兑现；短故事只核对目标字数上的落点，不按分节编号建立情节清单。补全需要兑现处的回报类型、铺垫和代价。
 10. 运行 `validate_project.py`。正式入库前确认故事方向与语言风格；未完成包装和市场研究不阻断正文入库。
 
 `novella` 建项使用 `--mode novella --target-total-chars 50000`，可按作者下限另加 `--min-total-chars`；不传 `--sections`。第 6–9 步改用全书终点、必要副线与剩余阶段规划，`plan_cadence.py` 只展示阶段职责，不预写章号锚点或 15 章节拍。结局、语言风格与故事合同仍需确认。
@@ -49,10 +49,10 @@ python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书�
 
 - 一个短故事是一个有终点的作品，不是缩短版无限连载。只保留一个主承诺、一个主要矛盾和能在结局前闭合的少量副线。
 - 短故事若采用规则反噬型现实爽文，必须走“真实让步 → 规则/权势反咬 → 主角合法收回人情 → 依赖关系瓦解 → 对方按自己的逻辑承受后果”的因果链；写前卡补充 `goodwillGiven`、`betrayalMechanism`、`lawfulExit`、`dependencyChain`，报应若与前面建立的依赖无关，视为假反转。详见 [length-modes.md](length-modes.md) 的“规则反噬型现实爽文”。
-- 短故事必须有情绪曲线：建项时确定一个主情绪发动机；每节写明进入情绪、方向变化、具体代价和离场余波。至少一次让希望被事实打断、至少一次让主角为主动选择付出不可撤回的损失，最后用行动释放情绪。连续三节情绪方向和强度没有变化，或只能用“很生气/很难过/更紧张”概括，先重排章纲再写正文。具体格式见 [length-modes.md](length-modes.md) 的“情绪曲线”。
-- 正文可以是一个完整文本或少量连续分节；每节仍执行指标、语言扫描、编辑审稿、读者模拟和状态提交。分节不是事件结案单位：先标记事件线 ID、`opening`/`middle`/`turn`/`closing` 阶段和本节局部交付，前面阶段允许把行动和答案交给下一节。即便交付单一完整文本，写作时也必须按 3–4 个阶段分块顺序直写（每块把当场双引号交锋与办事中途的岔子演足 2500–3500 字），严禁先写出四千字摘要初稿再回头往中间插段扩写。
-- 短故事动笔前建立入口合同；标题、前 300 字、主情绪发动机、情绪波形、主动选择和试读节点按 [short-story-information-flow.md](../fanqie/short-story-information-flow.md)、[fanqie-new-book.md](../fanqie/fanqie-new-book.md) 与 [length-modes.md](length-modes.md) 联动检查。前 300 字必须让冷读者说清“谁遇到什么、做了什么、会失去什么、接下来等哪个答案”，但不按固定句数或反转次数机械写作。
-- 把 `shortStory.status` 从 `planning` 更新为 `drafting` 后再提交第一节。全文终审通过、主要线索闭合且结局回报已交付后改为 `complete`。
+- 短故事必须有情绪曲线：建项时确定一个主情绪发动机。起伏写在这一整篇里，可以升起再落下。至少一次让希望被事实打断、至少一次让主角为主动选择付出不可撤回的损失，最后用行动释放情绪。大段篇幅里方向和强度都不变，或只能用“很生气/很难过/更紧张”概括，先重排这一篇的疏密再写正文。具体格式见 [length-modes.md](length-modes.md) 的“情绪曲线”。
+- 正文是一整篇，不按小节写，也不在正文里插入 `1.`、`2.` 分节号。指标、语言扫描、编辑审稿、读者模拟和状态提交都对这一篇做。写作时按 3–4 次接续直写（每次把当场双引号交锋与办事中途的岔子演足 2500–3500 字），这只是起草，不是分节。严禁先写出四千字摘要初稿再回头往中间插段扩写。规定约一万字，就在一万字左右收尾。
+- 短故事动笔前建立入口合同；标题、前 200 字、主情绪发动机、情绪落差、核心物件和试读节点按 [short-story-information-flow.md](../fanqie/short-story-information-flow.md)、[fanqie-new-book.md](../fanqie/fanqie-new-book.md) 与 [length-modes.md](length-modes.md) 联动检查。前 200 字必须让冷读者说清“谁遇到什么、做了什么、会失去什么、接下来等哪个答案”，四项缺一就重写开局。长篇仍用前 300 字。
+- 把 `shortStory.status` 从 `planning` 更新为 `drafting` 后再交第一稿。全文终审通过、主要线索闭合且结局回报已交付后改为 `complete`。收尾要落在目标字数左右。
 - 标记 `complete` 后停止自动续写。改成长篇、增加续作或重开结局都必须询问作者。
 - 短故事标记 `complete` 且项目校验通过后，按 [operations.md](operations.md) 运行 `merge_chapters.py --strip-headings` 生成合成稿。长篇与短中篇不生成合成稿，正文以各章文件为准。
 - 短故事进入 `complete` 前必须完成全文外部读者终审，写入 `reviews/final-review.json`；这里的“第三视角”指作者退场的普通读者审读，不改变正文既定人称。终审收口必须主承诺兑现且最后一场动作做完，细则见 [fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md)。人物选择一致性、胜利代价、情绪表达与对白辨识见 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md)。
@@ -74,11 +74,11 @@ python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书�
 6. 运行 `validate_project.py`。先处理错误；把警告纳入本章计划。
 7. 若存在会阻断本章或当前写作范围的未决重大决策，先给出 2–4 个明确选项及影响，等待作者选择；未来章的判断点不提前阻断当前章。
 8. **筹备。** 若无阻断，新事件按 [ensemble.md](../story/ensemble.md) 写合同、按角色知情边界收意图并依法则裁定；同一未完事件跨章先复用有效的前卡、意图与裁定，只有影响选择或合法性的新事实才触发更新。逐章归档不等于逐章重新提案，复制快照的方法见ensemble。先核对当前事件所需的法则、时间线、角色卡与正文，再按任务选读写法参考。短故事或番茄投稿在筹备与编辑阶段核对签约、人物与一致性，开篇另核对信息流入口。按 [writer-context.md](../writing/writer-context.md) 选取具体事实、关键意图、相关正文与声音依据，不向写手堆叠课堂全文、诊断清单或机制名称。
-9. **连续正文与切片。** 写手先读 [writer-context.md](../writing/writer-context.md)，从接续点顺着当前事件写，不接“写一章约2500字”的任务。写的过程中保存草稿并运行 `chapter_cut.py <草稿文件> --target 2500` 实测；`ready` 时按定位的句段边界切开，不等事件、对话或动作结束。切点后的正文留给下一片，按切出的内容后定标题；前片经过后处理、审稿和提交，再从断处继续同一事件。空间、动作、对白、心理按人物注意与回应组织，不预定章内拍数、转折或收尾。短故事仍按已确认分节职责处理。
+9. **连续正文与切片。** 写手先读 [writer-context.md](../writing/writer-context.md)，从接续点顺着当前事件写，不接“写一章约2500字”的任务。写的过程中保存草稿并运行 `chapter_cut.py <草稿文件> --target 2500` 实测；`ready` 时按定位的句段边界切开，不等事件、对话或动作结束。切点后的正文留给下一片，按切出的内容后定标题；前片经过后处理、审稿和提交，再从断处继续同一事件。空间、动作、对白、心理按人物注意与回应组织，不预定章内拍数、转折或收尾。短故事按目标字数写一整篇，不按分节职责切。
 10. 按 [review-system.md](../review/review-system.md) 运行确定性重复审计、语言风险扫描、[网文自然度强制审稿](../review/webnovel-naturalness-review.md)、编辑审稿和目标读者模拟。自然度审稿对每个新写或修改过的章节都必须执行，不以 lint 通过、普通审稿通过、改动很小或作者催交为跳过理由；命中问题簇时按 [prose-naturalization.md](../writing/prose-naturalization.md) 只定向修改证据段，最多自动修改一次，并基于最终正文重新执行全部审稿。
 11. 按“章节提交事务”更新全部状态文件，再向作者报告。
 
-**正式入库前的自然度检查（永久润色节点）：** 第 9 步完成后、第 10 步审稿前，读取 [chapter-polisher.md](../review/chapter-polisher.md)。这是固定步骤，按当前章/节的分节位置（`opening` / `middle` / `turn` / `closing`）取对应的润色重点，执行 [prose-naturalization.md](../writing/prose-naturalization.md) 的“正式入库前的自然度检查与定向改稿”。范围仅为本次正式入库的新章、分节或授权修订，不含试写和未采用候选。先检查结构、人物选择与接续；有成立问题才在授权范围内处理并保留原稿。语言改写须有原文证据与具体阅读代价，无问题可以原稿进入审稿。实际改写时保存基线、核对事实与声音，记录字数变化；低于原稿90%只触发内容复核，不要求补字或恢复重复。作者要求停止润色时停止改写，正式入库的审稿和哈希绑定仍执行。分节位置与润色重点对照见 chapter-polisher；具体取舍和有限修订轮次按引用章节处理，不重复开启另一套自然化循环。
+**正式入库前的自然度检查（永久润色节点）：** 第 9 步完成后、第 10 步审稿前，读取 [chapter-polisher.md](../review/chapter-polisher.md)。这是固定步骤。长篇按本章实际写到的位置取润色重点；短故事按已写字数占目标字数的位置取重点，不按分节号。然后执行 [prose-naturalization.md](../writing/prose-naturalization.md) 的“正式入库前的自然度检查与定向改稿”。范围仅为本次正式入库的新正文或授权修订，不含试写和未采用候选。先检查结构、人物选择与接续；有成立问题才在授权范围内处理并保留原稿。语言改写须有原文证据与具体阅读代价，无问题可以原稿进入审稿。实际改写时保存基线、核对事实与声音，记录字数变化；低于原稿90%只触发内容复核，不要求补字或恢复重复。作者要求停止润色时停止改写，正式入库的审稿和哈希绑定仍执行。篇幅位置与润色重点对照见 chapter-polisher；具体取舍和有限修订轮次按引用章节处理，不重复开启另一套自然化循环。
 
 ## 章节提交事务
 
@@ -92,19 +92,19 @@ python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书�
 python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <当前片新文件> --tail <尾后草稿新文件>
 ```
 
-   导出两份文件连接后与源文件逐字节相同；标题在切出后添加，尾后草稿不提前进入正史。该操作只用于长篇与短中篇的连续草稿，不能对已确认或已审稿章节重新切分。切片后的字数、段落与语言指标仍由 `chapter_metrics.py` 统计；其中 `lengthSignal` 只为未切草稿服务，`cutPoint` 与切点工具一致。短故事按全文与分节职责处理。
+   导出两份文件连接后与源文件逐字节相同；标题在切出后添加，尾后草稿不提前进入正史。该操作只用于长篇与短中篇的连续草稿，不能对已确认或已审稿章节重新切分。切片后的字数、段落与语言指标仍由 `chapter_metrics.py` 统计；其中 `lengthSignal` 只为未切草稿服务，`cutPoint` 与切点工具一致。短故事按目标字数写一整篇，不按分节切。
 
-   `fanqie-short-story` 的第一节还要运行 `opening_audit.py <章节文件> --window 300`，并按 [short-story-information-flow.md](../fanqie/short-story-information-flow.md) 完成冷读者复述与编辑因果检查。正文变化后重新运行，不能沿用旧窗口判断。
+   `fanqie-short-story` 的开篇还要运行 `opening_audit.py <正文文件> --window 200`，并按 [short-story-information-flow.md](../fanqie/short-story-information-flow.md) 完成冷读者复述与编辑因果检查。正文变化后重新运行，不能沿用旧窗口判断。
 
-4. 先运行 `repetition_audit.py`，将结果写入 `reviews/第NNNN章-repetition.json`：番茄短故事比较全部较早已提交分节，长篇默认比较最近 5 章。再运行 `prose_lint.py` 写入 `reviews/第NNNN章-lint.json`，并按 [review-system.md](../review/review-system.md) 分离执行网文自然度审稿、编辑审稿和目标读者模拟，写入 `reviews/第NNNN章-review.json`。番茄短故事的编辑诊断必须按 [fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md) 与 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md) 回答空转、人物动机、机制是否运行、胜利代价、情绪表达是否可信且符合声音、对白是否符合人物与场景、必要交代有无重复、叙述评论是否符合已确认声音与知情权限、最后一节收口是否做完。第一节与长篇前三章另按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 回答设定微创新、首屏看点、无效开篇花活和枯燥句。写章还要按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 回答战力/金钱/规则是否对上法则库、时间地点是否接得上、有没有为爽点降智。自然度 finding 必须引用问题簇的逐字证据并说明读者代价；每个保留的 exact/near 重复 finding 都必须有绑定最终正文哈希的 `repetitionExceptions` 和具体编辑理由。不能根据单个词命中机械重写。作者提供朱雀逐段标红时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 的段落合同执行：未标红段落原样保留；标红段只允许删除、合并或就地改写，禁止扩成新场面，也禁止改成更短的功能金句段。三份报告与自然度对象都必须绑定当前正文 SHA-256。
+4. 先运行 `repetition_audit.py`，将结果写入 `reviews/第NNNN章-repetition.json`：番茄短故事比较全部较早已提交分节，长篇默认比较最近 5 章。再运行 `prose_lint.py` 写入 `reviews/第NNNN章-lint.json`，并按 [review-system.md](../review/review-system.md) 分离执行网文自然度审稿、编辑审稿和目标读者模拟，写入 `reviews/第NNNN章-review.json`。番茄短故事的编辑诊断必须按 [fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md) 与 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md) 回答空转、人物动机、机制是否运行、胜利代价、情绪表达是否可信且符合声音、对白是否符合人物与场景、必要交代有无重复、叙述评论是否符合已确认声音与知情权限、结局收口是否做完、字数是否落在目标左右。第一节与长篇前三章另按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 回答设定微创新、首屏看点、无效开篇花活和枯燥句。写章还要按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 回答战力/金钱/规则是否对上法则库、时间地点是否接得上、有没有为爽点降智。自然度 finding 必须引用问题簇的逐字证据并说明读者代价；每个保留的 exact/near 重复 finding 都必须有绑定最终正文哈希的 `repetitionExceptions` 和具体编辑理由。不能根据单个词命中机械重写。作者提供朱雀逐段标红时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 的段落合同执行：未标红段落原样保留；标红段只允许删除、合并或就地改写，禁止扩成新场面，也禁止改成更短的功能金句段。三份报告与自然度对象都必须绑定当前正文 SHA-256。
 5. 若重复、自然度或其他审稿存在阻断项，自动定向修改一次并重新运行指标、重复审计、语言扫描、自然度审稿、编辑审稿和读者模拟。仍有未处置重复、高优先级问题、`needs-revision` 或弃读风险时停止提交；只有符合对应门禁契约的明确例外才可保留。
 6. 从已经通过审查的正文抽取新增事实：人物状态、关系变化、时间地点、资源变化、公开信息、秘密揭示、世界规则实例。有时间跳跃、换地点、新伤、新钱或新规则时，同步更新 `canon/timeline.md` 与 `canon/laws.md`。
 7. 在 staging 中更新 `state/story-state.json`，不得删除仍然有效的旧事实。
 8. 在 staging 中更新 `state/threads.json`：推进、兑现、转化或延期剧情线；延期必须记录原因和新的兑现窗口。
 9. 在 staging 中更新 `state/rewards.json`。按 [reward-system.md](../story/reward-system.md) 填写回报类型、铺垫章、正文证据、代价、状态变化和冲突/解法模式，并回答「释放与归属」四问：结果是否由承诺对象挣来、收益有没有被无交换拿走、有没有提前打光终局底牌、旧期待有没有付利息。
 10. 在 staging 中更新 `state/cast-arcs.json`：只为本章真实发生的配角选择、人生状态或关系变化追加证据；普通露面不算弧光推进。有人离开当前这段，或到了该回来的时候，同步改他的 `presence`：当前下线但之后还会出现的，写明回到哪条线和哪件事之后；留给后卷或这条线已经说完的，写明卷或原因。同步更新上场角色的 `cast/{id}/state.json`、`contracts/chapter-NNNN.json`、`intents/chapter-NNNN/` 与 `planning/current-arc.md`。弧未闭环则保持 `open`。卡上标明不再出场的人，本章不再写回来。
-11. 在 staging 中更新 `planning/rolling-outline.md`：长篇只移除已经真正结束的事件，未完事件沿用原完成条件并更新接续点，不因切出一章就删掉这一段。保持贯穿线起点、必经转折和卷末可见；支流不占章号。兑现记录在实际发生的文本切片中，不按章号补齐15章锚点。短故事删除已完成分节并保留全部剩余结构，不向结局之后补锚点。
-12. 在 staging 中更新 `project.json` 的章号、总字数和当前卷；新增 `sessions/` 交接记录。短故事最后一节或短中篇最后一章若要标记 `complete`，同时暂存 `reviews/final-review.json`；短中篇更新 `finiteStory.status`，终审另核对副线、人物归宿和篇幅合同。
+11. 在 staging 中更新 `planning/rolling-outline.md`：长篇只移除已经真正结束的事件，未完事件沿用原完成条件并更新接续点，不因切出一章就删掉这一段。保持贯穿线起点、必经转折和卷末可见；支流不占章号。兑现记录在实际发生的文本切片中，不按章号补齐15章锚点。短故事删掉已经写完的事，只留还没写到目标字数的部分，不向结局之后补情节。
+12. 在 staging 中更新 `project.json` 的章号、总字数和当前卷；新增 `sessions/` 交接记录。短故事全文或短中篇最后一章若要标记 `complete`，同时暂存 `reviews/final-review.json`；短中篇更新 `finiteStory.status`，终审另核对副线、人物归宿和篇幅合同。
 13. 运行 `commit_chapter.py --project <项目> --staging <staging>`。它会构造预览项目、校验、备份并提交；不要绕过此步骤。长篇与短中篇提交后只保留章节文件，不把已提交章合并成合成稿。短故事只在全文标记 `complete` 且校验通过后才生成合成稿。
 
 提交失败时正式项目保持原状态，修复 staging 后重试。若异常中断造成部分写入，使用脚本报告的备份目录执行 `commit_chapter.py --restore`，不得假装提交成功。

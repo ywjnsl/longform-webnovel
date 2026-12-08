@@ -67,7 +67,7 @@
 
 兑现后必须从最终正文提取证据，再把状态改成 `delivered`。不得先把账本写成已兑现，再去凑正文。
 
-**短故事结构锚点会被强制校验**：`validate_project.py` 按 `shortStory.plannedSections` 的比例定位锚点节——10% 开局扰动（不要求回报）、25% 不可逆选择（`small`）、50% 中点翻转（`small`）、80% 决定性对抗（`major`）、100% 结局收束（`major`）。锚点节若已提交，`rewards.json` 里必须有该章 `status` 为 `delivered` 的 beat，且级别达标：`major` 锚点必须是 `major`，`small` 锚点至少 `small`。章节号由 `ceil(plannedSections × 比例)` 计算，不是写死的第 5/10/16/20 章；改分节数会移动锚点。递推时 `major` beat 除至少两项 `stateDeltas` 外还必须写具体 `cost`，否则校验拦截。未到的锚点节只需在纲里有 `planned` beat，缺漏只告警不阻断。
+**短故事的兑现按目标字数里的位置核对，不按小节派戏。** 旧校验脚本 `validate_project.py` 仍会用 `shortStory.plannedSections` 把 10%、25%、50%、80%、100% 换算成一个编号：10% 开局扰动（不要求回报）、25% 不可逆选择（`small`）、50% 中点翻转（`small`）、80% 决定性对抗（`major`）、100% 结局收束（`major`）。那个编号只给旧账用，不能拿来当写作提纲。写作时看已写字数占目标的多少。若正式项目仍按章提交，已提交的锚点在 `rewards.json` 里必须有该章 `status` 为 `delivered` 的 beat，且级别达标：`major` 锚点必须是 `major`，`small` 锚点至少 `small`。编号由 `ceil(plannedSections × 比例)` 计算。递推时 `major` beat 除至少两项 `stateDeltas` 外还必须写具体 `cost`，否则校验拦截。还没写到的位置只需在纲里有 `planned` beat，缺漏只告警不阻断。
 
 ## 收益、支配与持续负担
 
