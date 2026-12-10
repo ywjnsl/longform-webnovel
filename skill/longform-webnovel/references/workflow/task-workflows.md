@@ -23,7 +23,7 @@
 
 1. 若用户未指定项目路径，在当前工作目录下使用安全的作品名创建项目文件夹。
 2. 只询问无法合理推断且会改变作品方向的信息。通常一次收集：故事种子、希望避免的内容、主角初始困境。题材可以由故事种子推导，也可以给出 3 个差异明显的方案让作者选择。
-3. 确认 `serial`、`fanqie-short-story` 或 `novella`，提出简短的故事合同，并按 [style-system.md](../writing/style-system.md) 给出 2–4 个适配的语言风格选项。用户指定作者时先做手法转译卡；用户提供亲手改稿或原创样本时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 提取有逐字证据的个人声音规则。短故事还需确认目标总长度和结尾类型，按这个字数规划一整篇，不预排分节；短中篇确认全书目标、明确下限（若有）、结局选择与代价、人物归宿及必要副线，不预设必须写满的章数。
+3. 确认 `serial`、`fanqie-short-story` 或 `novella`，提出简短的故事合同，并按 [style-system.md](../writing/style-system.md) 给出 2–4 个适配的语言风格选项。用户指定作者时先做手法转译卡；用户提供亲手改稿或原创样本时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 提取有逐字证据的个人声音规则。短故事还需确认不少于一万字的目标总长度和结尾类型，按这个字数规划一整篇，不预排分节；短中篇确认全书目标、明确下限（若有）、结局选择与代价、人物归宿及必要副线，不预设必须写满的章数。
 4. 用户要求扫榜、市场定位或题材竞争不明时，按 [market-research.md](../publishing/market-research.md) 的「扫榜」取第三方公开榜，再把结果收成快照；正式建项前先把快照保存在项目外的临时工作目录，不能成为迟迟不写的借口。短故事必须以短故事专属样本为主要证据，长篇榜只能作为旁证，不能据此宣称短故事热门。抓不到短故事样本就写证据不足，不用记忆或长篇在读人数补热度。新书设定按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 核对：有先例就要写出可观察的微创新，读者不能预判后文每一拍。
 5. 用户同时要求发布包装时，按 [publishing-package.md](../publishing/publishing-package.md) 生成适量候选书名（可参考 8–12 个），筛出 3 个做公开精确检索；为推荐书名提供封面主提示词、负面提示词，并按 [cover-typography.md](../publishing/cover-typography.md) 给出 3 个结构明显不同的书名字效方向，推荐其中 1 个，写清断行、字形骨架、笔画性格、材质、描边层、投影/立体深度、占比、安全区和主体遮挡关系。将候选合同或项目运行 `story_overlap.py`，与作者同一作品库中的历史项目比较；高风险时重做人物、关系、核心危机或解决机制，除非作者确认是同世界观续作。
 6. 对齐故事合同、第一卷重大设计和语言风格；已有授权直接沿用。终选书名、简介和封面仅在本次处理包装时一并确认。卷纲先写卷末不可逆状态差，再倒推必须先发生的选择；有金手指时先回答 [continuation-engine.md](../story/continuation-engine.md) 的四问。不要在确认前批量写正文。
@@ -47,12 +47,12 @@ python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书�
 
 ### 番茄短故事差异
 
-- 一个短故事是一个有终点的作品，不是缩短版无限连载。只保留一个主承诺、一个主要矛盾和能在结局前闭合的少量副线。
+- 一个短故事是一个有终点的作品，不是缩短版无限连载。保留一个主承诺。冲突可以有多条，每条都要在约五分之四的连爆里见分晓。不能另开一条到结尾还悬着、也不进连爆的线。
 - 短故事若采用规则反噬型现实爽文，必须走“真实让步 → 规则/权势反咬 → 主角合法收回人情 → 依赖关系瓦解 → 对方按自己的逻辑承受后果”的因果链；写前卡补充 `goodwillGiven`、`betrayalMechanism`、`lawfulExit`、`dependencyChain`，报应若与前面建立的依赖无关，视为假反转。详见 [length-modes.md](length-modes.md) 的“规则反噬型现实爽文”。
 - 短故事必须有情绪曲线：建项时确定一个主情绪发动机。起伏写在这一整篇里，可以升起再落下。至少一次让希望被事实打断、至少一次让主角为主动选择付出不可撤回的损失，最后用行动释放情绪。大段篇幅里方向和强度都不变，或只能用“很生气/很难过/更紧张”概括，先重排这一篇的疏密再写正文。具体格式见 [length-modes.md](length-modes.md) 的“情绪曲线”。
-- 正文是一整篇，不按小节写，也不在正文里插入 `1.`、`2.` 分节号。指标、语言扫描、编辑审稿、读者模拟和状态提交都对这一篇做。写作时按 3–4 次接续直写（每次把当场双引号交锋与办事中途的岔子演足 2500–3500 字），这只是起草，不是分节。严禁先写出四千字摘要初稿再回头往中间插段扩写。规定约一万字，就在一万字左右收尾。
-- 短故事动笔前建立入口合同；标题、前 200 字、主情绪发动机、情绪落差、核心物件和试读节点按 [short-story-information-flow.md](../fanqie/short-story-information-flow.md)、[fanqie-new-book.md](../fanqie/fanqie-new-book.md) 与 [length-modes.md](length-modes.md) 联动检查。前 200 字必须让冷读者说清“谁遇到什么、做了什么、会失去什么、接下来等哪个答案”，四项缺一就重写开局。长篇仍用前 300 字。
-- 把 `shortStory.status` 从 `planning` 更新为 `drafting` 后再交第一稿。全文终审通过、主要线索闭合且结局回报已交付后改为 `complete`。收尾要落在目标字数左右。
+- 正文是一整篇，不按小节写，也不在正文里插入 `1.`、`2.` 分节号。指标、语言扫描、编辑审稿、读者模拟和状态提交都对这一篇做。写作时按 3–4 次接续直写（每次把当场双引号交锋与办事中途的岔子演足 2500–3500 字），这只是起草，不是分节。严禁先写出四千字摘要初稿再回头往中间插段扩写。目标至少一万字，在目标字数左右收尾，也不能低于一万字。
+- 短故事动笔前建立入口合同；标题、前 200 字、主情绪发动机、情绪落差、各条冲突和试读节点按 [short-story-information-flow.md](../fanqie/short-story-information-flow.md)、[fanqie-new-book.md](../fanqie/fanqie-new-book.md) 与 [length-modes.md](length-modes.md) 联动检查。前 200 字必须让冷读者说清谁和谁对着、会失去什么；选择最晚在约 400 字落地。长篇仍用前 300 字。
+- 把 `shortStory.status` 从 `planning` 更新为 `drafting` 后再交第一稿。全文终审通过、各条冲突已在连爆里见分晓、结局回报已交付，且全文不少于一万字后改为 `complete`。收尾要落在目标字数左右。
 - 标记 `complete` 后停止自动续写。改成长篇、增加续作或重开结局都必须询问作者。
 - 短故事标记 `complete` 且项目校验通过后，按 [operations.md](operations.md) 运行 `merge_chapters.py --strip-headings` 生成合成稿。长篇与短中篇不生成合成稿，正文以各章文件为准。
 - 短故事进入 `complete` 前必须完成全文外部读者终审，写入 `reviews/final-review.json`；这里的“第三视角”指作者退场的普通读者审读，不改变正文既定人称。终审收口必须主承诺兑现且最后一场动作做完，细则见 [fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md)。人物选择一致性、胜利代价、情绪表达与对白辨识见 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md)。

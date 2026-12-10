@@ -189,14 +189,25 @@ def novella_stages() -> list[dict]:
     ]
 
 
-def short_story_anchors(total_sections: int) -> dict[int, dict]:
-    """Map percentage-based short-story turns onto a finite section count."""
-    markers = (
-        (0.10, "开局扰动：尽快让核心异常、欲望或压力发生", None),
-        (0.25, "不可逆选择：主角主动进入主要冲突", "small"),
-        (0.50, "中点翻转：认知、关系或目标发生实质改写", "small"),
-        (0.80, "决定性对抗：主要矛盾进入不可回避的解决", "major"),
-        (1.00, "结局收束：兑现主承诺并交代关键后果", "major"),
+def short_story_anchors(total_sections: int, target_total_chars: int | None = None) -> dict[int, dict]:
+    """Map short-story word-ratio turns onto a finite section count.
+
+    Section numbers are storage slots for projects that still commit by chapter.
+    Writing follows the ratios in length-modes.md. A target of at least 15000
+    adds one more payoff between the midpoint and the final burst.
+    """
+    markers = [
+        (0.10, "开局：冲突已经发生，会失去的东西能指出来", None),
+        (0.25, "试读回报：一次小兑现，改变对方下一步，动作不同于终局连爆", "small"),
+        (0.50, "中点反转：局面换一层含义，情绪压到一处最低", "small"),
+    ]
+    if isinstance(target_total_chars, int) and not isinstance(target_total_chars, bool) and target_total_chars >= 15000:
+        markers.append((0.65, "中段再兑现：另一类回报，终局底牌仍在", "small"))
+    markers.extend(
+        (
+            (0.80, "连爆：绝境、亲手做完、对方失败、结果当场看得见", "major"),
+            (1.00, "结局收束：人、关系和失去的东西写清楚，停在人身上", "major"),
+        )
     )
     anchors: dict[int, dict] = {}
     for ratio, role, reward in markers:

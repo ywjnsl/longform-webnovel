@@ -1189,9 +1189,9 @@ def main() -> int:
             short_story = {}
         target_total = short_story.get("targetTotalChars")
         if target_total is not None and (
-            not isinstance(target_total, int) or isinstance(target_total, bool) or target_total <= 0
+            not isinstance(target_total, int) or isinstance(target_total, bool) or target_total < 10000
         ):
-            errors.append("shortStory.targetTotalChars must be null or a positive integer")
+            errors.append("shortStory.targetTotalChars must be null or an integer of at least 10000")
         planned_sections = short_story.get("plannedSections")
         if (
             not isinstance(planned_sections, int)
@@ -1369,6 +1369,10 @@ def main() -> int:
                 errors.append("Committed short-story sections exceed shortStory.plannedSections")
             if short_status == "complete" and committed != planned_sections:
                 errors.append("Completed short story must commit exactly shortStory.plannedSections sections")
+            if short_status == "complete" and isinstance(measured_total, int) and measured_total < 10000:
+                errors.append(
+                    f"Completed short story contains {measured_total} characters, below the 10000 character minimum"
+                )
         elif mode == "novella":
             if short_status == "planning" and committed > 0:
                 errors.append("finiteStory.status must change from planning to drafting before the first chapter is committed")
@@ -1429,7 +1433,7 @@ def main() -> int:
             if isinstance(committed, int) and isinstance(last, int) and committed - last > 8:
                 warnings.append(f"Thread {thread_id} has not advanced for {committed - last} chapters")
 
-    active_limit = 3 if mode == "fanqie-short-story" else (5 if mode == "novella" else 8)
+    active_limit = 5 if mode == "fanqie-short-story" else (5 if mode == "novella" else 8)
     if active > active_limit:
         warnings.append(f"High active-thread load: {active}; resolve, merge, or defer before opening more")
     if mode in FINITE_STORY_MODES and short_status == "complete" and active:
@@ -1608,7 +1612,10 @@ def main() -> int:
                     f"Chapter {chapter} is a side stream and does not count toward the spine cadence; set paysSpine only when it pays the through-line"
                 )
     elif mode == "fanqie-short-story" and isinstance(committed, int) and isinstance(planned_sections, int):
-        anchors = short_story_anchors(planned_sections)
+        anchors = short_story_anchors(
+            planned_sections,
+            target_total if isinstance(target_total, int) and not isinstance(target_total, bool) else None,
+        )
         for chapter, anchor in anchors.items():
             required = anchor["reward"]
             if required is None:

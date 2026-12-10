@@ -404,17 +404,45 @@ def test_short_story_mode(base: Path) -> None:
     assert max(row["chapter"] for row in planned["chapters"]) == 5
     assert "结局收束" in planned["chapters"][-1]["role"]
     assert planned["chapters"][-1]["reward"] == "major"
+    assert not any("中段再兑现" in row["role"] for row in planned["chapters"])
     single = json.loads(
         run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--count", "1", "--json").stdout
     )
     assert len(single["chapters"]) == 1
-    assert "开局扰动" in single["chapters"][0]["role"] and "结局收束" in single["chapters"][0]["role"]
+    assert "开局：" in single["chapters"][0]["role"] and "结局收束" in single["chapters"][0]["role"]
     assert single["chapters"][0]["reward"] == "major"
     written = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--write", "--json").stdout)
     assert written["added"] >= 2
     validation = json.loads(run(sys.executable, str(SCRIPTS / "validate_project.py"), str(project)).stdout)
     assert validation["ok"]
     assert not any("chapter 15" in warning.lower() for warning in validation["warnings"])
+
+    refused = run(
+        sys.executable,
+        str(SCRIPTS / "init_project.py"),
+        "--path",
+        str(base / "short-story-too-small"),
+        "--title",
+        "低于下限",
+        "--mode",
+        "fanqie-short-story",
+        "--target-total-chars",
+        "8000",
+        expect=1,
+    )
+    assert "at least 10000" in refused.stderr
+
+    index = read_json(project / "project.json")
+    index["shortStory"]["targetTotalChars"] = 15000
+    write_json(project / "project.json", index)
+    longer = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--json").stdout)
+    assert any("中段再兑现" in row["role"] for row in longer["chapters"])
+    index["shortStory"]["targetTotalChars"] = 8000
+    write_json(project / "project.json", index)
+    too_small = json.loads(run(sys.executable, str(SCRIPTS / "validate_project.py"), str(project), expect=1).stdout)
+    assert any("at least 10000" in error for error in too_small["errors"])
+    index["shortStory"]["targetTotalChars"] = 10000
+    write_json(project / "project.json", index)
 
     index = read_json(project / "project.json")
     index["shortStory"]["status"] = "complete"

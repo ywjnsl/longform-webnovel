@@ -94,7 +94,7 @@
 
 长篇用 `project.json.rewardCadence` 保存贯穿线段序：`smallEvery: 3`、`majorEvery: 5`、`supercycle: 15`。这两个间隔只数贯穿线段，支流不计入，除非该段付的是贯穿线的账。不按文件章号强制第 3 章或第 5 章兑现。短故事保留该字段以兼容项目工具，但不执行这段序，改用全文比例结构锚点。改变模式或节拍属于故事合同级决定，必须由作者确认。
 
-`rewards.json` 的完整结构和证据规则见 [reward-system.md](../story/reward-system.md)。长篇按贯穿线段序参考每 3 段 `small` 以上兑现、每 5 段 `major`，不按章号分配；短故事只在不可逆选择、中点翻转、决定性对抗和结局等有限结构位置记录兑现。
+`rewards.json` 的完整结构和证据规则见 [reward-system.md](../story/reward-system.md)。长篇按贯穿线段序参考每 3 段 `small` 以上兑现、每 5 段 `major`，不按章号分配；短故事只在试读回报、中点反转、连爆和结局收束这些字数位置记录兑现；目标不少于 15000 字时，再记反转与连爆之间的另一次兑现。
 
 `cast-arcs.json` 不复制人物正史。稳定人设放在 `characters.md`；当前弧光与关系变化按 [supporting-cast.md](../story/supporting-cast.md) 记录。迁移前旧章可标记为未审计，新章必须随章节快照同步。
 

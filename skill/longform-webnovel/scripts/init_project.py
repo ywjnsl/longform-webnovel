@@ -154,41 +154,41 @@ TEXT_FILES = {
 SHORT_STORY_PLANNING_FILES = {
     "planning/series-map.md": """# 短故事收束地图
 
-## 单一主承诺
+## 主承诺
 
-待填写。
+待填写。连爆要兑现的那一下。
 
-## 主要矛盾的终点
+## 冲突
 
-待确认。
+可以有多条。每条写清谁和谁对着、会失去什么、在连爆里怎么见分晓。
 
 ## 开放结尾边界
 
-默认完整收束；若作者明确选择开放结尾，在此记录保留什么余韵、必须回答什么。
+默认完整收束；若作者明确选择开放结尾，在此记录保留什么余韵、必须回答什么。已经写过的冲突仍要在连爆里见分晓。
 """,
     "planning/current-volume.md": """# 短故事全文结构
 
-## 开局扰动
+## 开局
 
-待确认。
+前 200 字：冲突已经发生，会失去的东西能指出来。选择约 400 字内落地。
 
-## 不可逆选择与主要对抗
+## 试读回报
 
-待确认。
+约 25%–30%：一次小兑现，动作不同于终局连爆。
 
-## 中点翻转
+## 中点反转
 
-待规划。
+约一半：换一层含义，压到一处最低，只演一轮。
 
-## 决定性对抗与结局
+## 连爆与收口
 
-待确认。
+约五分之四一次连爆。目标不少于 15000 字时，反转和连爆之间再加一次不同类型的兑现。连爆后把人和关系写清楚。
 """,
     "planning/rolling-outline.md": """# 短故事分节纲
 
 覆盖全部剩余分节。每一节先用一句话写它如何逼近结局，再写事件线 ID 与阶段（`single`/`opening`/`middle`/`turn`/`closing`）、阻碍、状态变化、阶段性揭示或兑现和结尾收束类型。短故事不按长篇的 2500 字切章。分节纲不写台词。
 
-按全文比例标记开局扰动、不可逆选择、中点翻转、决定性对抗和结局收束；分节较少时允许同节承担多个结构职责。
+按全文比例标记开局、试读回报、中点反转、连爆和结局收束。目标不少于 15000 字时，在中点反转和连爆之间再标一次不同类型的兑现。冲突可以有多条，都要在连爆里见分晓。分节较少时允许同节承担多个结构职责。
 
 待规划。
 """,
@@ -292,6 +292,11 @@ def main() -> int:
         raise SystemExit("--target-total-chars is only valid with a finite-work mode")
     if args.target_total_chars is not None and args.target_total_chars <= 0:
         raise SystemExit("--target-total-chars must be positive")
+    if args.mode == "fanqie-short-story":
+        if args.target_total_chars is None:
+            args.target_total_chars = 10000
+        elif args.target_total_chars < 10000:
+            raise SystemExit("--target-total-chars for fanqie-short-story must be at least 10000")
     if args.sections is not None and not 1 <= args.sections <= 300:
         raise SystemExit("--sections must be between 1 and 300")
     if args.mode == "novella" and args.sections is not None:

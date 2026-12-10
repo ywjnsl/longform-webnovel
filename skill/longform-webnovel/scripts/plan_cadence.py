@@ -61,7 +61,11 @@ def main() -> int:
             if args.write:
                 print("Added 0 reward anchor(s). No chapter numbers were preassigned.")
         return 0
-    default_count = 15 if mode == "serial" else project.get("shortStory", {}).get("plannedSections", 5)
+    short_settings = project.get("shortStory") if mode == "fanqie-short-story" else {}
+    if not isinstance(short_settings, dict):
+        short_settings = {}
+    short_target = short_settings.get("targetTotalChars")
+    default_count = 15 if mode == "serial" else short_settings.get("plannedSections", 5)
     count = args.count if args.count is not None else default_count
     if not isinstance(count, int) or isinstance(count, bool) or count <= 0 or count > 300:
         raise SystemExit("--count must be between 1 and 300")
@@ -81,7 +85,10 @@ def main() -> int:
     }
     rows = []
     if mode != "serial":
-        anchors = short_story_anchors(count)
+        anchors = short_story_anchors(
+            count,
+            short_target if isinstance(short_target, int) and not isinstance(short_target, bool) else None,
+        )
         for chapter in range(start, count + 1):
             anchor = anchors.get(chapter)
             rows.append(
