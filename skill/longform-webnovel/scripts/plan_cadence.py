@@ -16,6 +16,7 @@ from webnovel_io import (
     finite_story_settings,
     novella_stages,
     short_story_anchors,
+    short_story_payoffs,
     story_mode,
     write_json_atomic,
 )
@@ -65,6 +66,23 @@ def main() -> int:
     if not isinstance(short_settings, dict):
         short_settings = {}
     short_target = short_settings.get("targetTotalChars")
+    if short_settings.get("anchorMode") == "content":
+        if args.count is not None or args.start is not None:
+            raise SystemExit("Content-based short stories do not use section numbers")
+        if not isinstance(short_target, int) or short_target < 10000:
+            raise SystemExit("Content-based short stories need a target of at least 10000")
+        milestones = [
+            {"milestone": key, "role": role, "targetChars": round(short_target * ratio), "level": level}
+            for key, ratio, role, level in short_story_payoffs(short_target)
+        ]
+        if args.as_json:
+            print(json.dumps({"mode": mode, "targetTotalChars": short_target, "milestones": milestones,
+                              "chapters": [], "added": 0, "backup": None}, ensure_ascii=False, indent=2))
+        else:
+            for item in milestones:
+                print(f"约 {item['targetChars']} 字：{item['role']}（{item['milestone']}）")
+            print("在实际发生处记录正文证据。连爆之后写完人和关系的收束。")
+        return 0
     default_count = 15 if mode == "serial" else short_settings.get("plannedSections", 5)
     count = args.count if args.count is not None else default_count
     if not isinstance(count, int) or isinstance(count, bool) or count <= 0 or count > 300:

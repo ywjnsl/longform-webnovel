@@ -72,7 +72,7 @@
 
 ## 状态规则
 
-`project.json` 是提交索引。`storyMode` 使用 `serial`、`fanqie-short-story` 或 `novella`；旧项目缺失时按 `serial`。`targetChapterChars` 在长篇与短中篇中是正文切分阈值，不是单章创作目标。`ensemble` 保存群像仿真开关、主角ID、同时上场上限和合同强制起点；探索拍数字段保留兼容，不限定正文拍数或章尾。短故事以 `shortStory` 保存目标总字符数、创作状态和结尾类型，详见 [length-modes.md](length-modes.md)。`plannedSections` 只是旧校验脚本还在读的数字，不是情节单位。短中篇以 `finiteStory` 保存全书目标、可选最低字数、状态和结尾类型，详见 [novella.md](novella.md)，不设置必须写满的章节数。`lastCommittedChapter` 只能指向正文和状态都已完成的章。`latestDraftChapter` 可以领先，表示存在未提交正文。
+`project.json` 是提交索引。`storyMode` 使用 `serial`、`fanqie-short-story` 或 `novella`；旧项目缺失时按 `serial`。`targetChapterChars` 在长篇与短中篇中是正文切分阈值，不是单章创作目标。`ensemble` 保存群像仿真开关、主角ID、同时上场上限和合同强制起点；探索拍数字段保留兼容，不限定正文拍数或章尾。短故事以 `shortStory` 保存目标总字符数、创作状态和结尾类型，详见 [length-modes.md](length-modes.md)。新建短故事默认保存 `anchorMode: content`。旧合同保留 `plannedSections` 和对应校验。短中篇以 `finiteStory` 保存全书目标、可选最低字数、状态和结尾类型，详见 [novella.md](novella.md)，不设置必须写满的章节数。`lastCommittedChapter` 只能指向正文和状态都已完成的章。`latestDraftChapter` 可以领先，表示存在未提交正文。
 
 短中篇沿用这些目录：`series-map.md` 存全书终点、副线与人物归宿，`current-volume.md` 存全书阶段，`rolling-outline.md` 保留剩余阶段并只细化当前事件。阶段不绑定章号，不执行长篇 3/5 段周期，也不把短故事按分节编号派戏；结局交付才允许完结。完成状态和全文终审的公共检查在有限篇幅模式间共用，旧短故事字段保持兼容。
 

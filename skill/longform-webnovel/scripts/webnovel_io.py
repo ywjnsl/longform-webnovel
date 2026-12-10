@@ -189,6 +189,18 @@ def novella_stages() -> list[dict]:
     ]
 
 
+def short_story_payoffs(target_chars: int) -> list[tuple[str, float, str, str]]:
+    """Ordered manuscript milestones, independent of chapter storage."""
+    payoffs = [
+        ("preview", 0.25, "试读回报", "small"),
+        ("midpoint", 0.50, "中点反转", "small"),
+    ]
+    if target_chars >= 15000:
+        payoffs.append(("second-payoff", 0.65, "中段再兑现", "small"))
+    payoffs.append(("climax", 0.80, "连爆", "major"))
+    return payoffs
+
+
 def short_story_anchors(total_sections: int, target_total_chars: int | None = None) -> dict[int, dict]:
     """Map short-story word-ratio turns onto a finite section count.
 

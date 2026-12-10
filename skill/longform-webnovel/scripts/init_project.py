@@ -186,7 +186,7 @@ SHORT_STORY_PLANNING_FILES = {
 """,
     "planning/rolling-outline.md": """# 短故事分节纲
 
-覆盖全部剩余分节。每一节先用一句话写它如何逼近结局，再写事件线 ID 与阶段（`single`/`opening`/`middle`/`turn`/`closing`）、阻碍、状态变化、阶段性揭示或兑现和结尾收束类型。短故事不按长篇的 2500 字切章。分节纲不写台词。
+记录尚未完成的事件、阻碍、剩余字数与终局条件。按事件推进，正文存成几份可在写完后决定。
 
 按全文比例标记开局、试读回报、中点反转、连爆和结局收束。目标不少于 15000 字时，在中点反转和连爆之间再标一次不同类型的兑现。冲突可以有多条，都要在连爆里见分晓。分节较少时允许同节承担多个结构职责。
 
@@ -280,7 +280,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=("serial", "fanqie-short-story", "novella"), default="serial")
     parser.add_argument("--target-total-chars", type=int, help="Finite-work target; novella defaults to 50000")
     parser.add_argument("--min-total-chars", type=int, help="Explicit novella minimum, enforced at completion")
-    parser.add_argument("--sections", type=int, help="Planned short-story sections (default: 5); not a novella chapter quota")
+    parser.add_argument("--sections", type=int, help="Opt into legacy fixed-section short-story planning")
     parser.add_argument("--force-empty", action="store_true", help="Allow an existing empty directory")
     parser.add_argument("--protagonist-id", default="main", help="Protagonist cast id (not the reserved cast-arcs id protagonist)")
     parser.add_argument("--protagonist-name", default="主角")
@@ -400,10 +400,13 @@ def main() -> int:
     if args.mode == "fanqie-short-story":
         project["shortStory"] = {
             "targetTotalChars": args.target_total_chars,
-            "plannedSections": args.sections or 5,
             "status": "planning",
             "endingType": "closed",
         }
+        if args.sections is None:
+            project["shortStory"]["anchorMode"] = "content"
+        else:
+            project["shortStory"]["plannedSections"] = args.sections
     elif args.mode == "novella":
         project["finiteStory"] = {
             "targetTotalChars": args.target_total_chars or 50000,

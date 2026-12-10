@@ -64,6 +64,17 @@ mkdir -p ~/.cursor/skills/longform-webnovel
 cp longform-webnovel/cursor-skill/SKILL.md ~/.cursor/skills/longform-webnovel/SKILL.md
 ```
 
+在仓库根目录更新安装副本时，先用只读检查查看差异，再同步。命令只覆盖仓库提供的文件，保留安装目录中的额外文件。
+
+```bash
+rsync -acni --exclude=__pycache__ --exclude=.DS_Store skill/longform-webnovel/ ~/.codex/skills/longform-webnovel/
+diff -u cursor-skill/SKILL.md ~/.cursor/skills/longform-webnovel/SKILL.md
+rsync -ac --exclude=__pycache__ --exclude=.DS_Store skill/longform-webnovel/ ~/.codex/skills/longform-webnovel/
+cp cursor-skill/SKILL.md ~/.cursor/skills/longform-webnovel/SKILL.md
+```
+
+同步后重复前两条，只读检查无输出即表示仓库提供的文件已对齐。
+
 重新打开 Codex 任务后，可直接调用：
 
 ```text
@@ -91,10 +102,7 @@ tests/                                集成与结构测试
 ```bash
 python3 tests/check_skill.py
 python3 tests/test_longform_webnovel.py
-python3 skill/longform-webnovel/tests/test_naturalness_gate.py
-python3 skill/longform-webnovel/tests/test_repetition_audit.py
-python3 skill/longform-webnovel/tests/test_chapter_cut.py
-python3 skill/longform-webnovel/tests/test_draft_checkpoint.py
+python3 -m unittest discover -s skill/longform-webnovel/tests
 ```
 
 运行时只依赖 Python 标准库。结构检查验证资源和链接，不固定编辑文案与示例原句；已有模型执行产物可用 `tests/check_behavior_artifacts.py` 核对引号、候选边界、正式提交和无损切分。脚本不代替模型执行，检查通过不代表文学质量得到证明。跨题材和不同任务规模的行为评估见 [行为评估用例](tests/skill-behavior-cases.md)，需实际执行并保留产物后才能报告结果。

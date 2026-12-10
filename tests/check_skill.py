@@ -50,7 +50,8 @@ def main() -> None:
             link_count += 1
             if target.suffix == ".md":
                 pending.append(target)
-        for script in SCRIPT_RE.findall(content):
+        local_examples = re.sub(r"^```bash external-example\n.*?^```[ \t]*$", "", content, flags=re.M | re.S)
+        for script in SCRIPT_RE.findall(local_examples):
             assert (SKILL / "scripts" / script).is_file(), f"Missing script referenced by {document}: {script}"
 
     references = {path.resolve() for path in (SKILL / "references").rglob("*.md")}

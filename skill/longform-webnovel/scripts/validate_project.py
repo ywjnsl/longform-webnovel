@@ -23,6 +23,8 @@ from webnovel_io import (
     content_char_count,
     finite_story_settings,
     short_story_anchors,
+    short_story_payoffs,
+    strip_markdown,
     story_mode,
 )
 
@@ -1146,6 +1148,54 @@ def validate_cast_arcs(cast_doc: dict, committed: object, mode: str, errors: lis
             warnings.append(f"No anchor supporting-cast choice/consequence in chapters {cycle_start}-{committed}; review the related events without forcing a chapter-bound turn")
 
 
+def validate_content_payoffs(
+    beats: list, chapter_files: dict[int, Path], target: int, committed: int,
+    complete: bool, errors: list[str], warnings: list[str],
+) -> None:
+    milestones = short_story_payoffs(target)
+    required = {key: level for key, _, _, level in milestones}
+    offsets = {}
+    offset = 0
+    for chapter, path in sorted(chapter_files.items()):
+        if chapter <= committed:
+            offsets[chapter] = offset
+            offset += content_char_count(path.read_text(encoding="utf-8"))
+
+    positions = {}
+    for beat in beats:
+        if not isinstance(beat, dict) or beat.get("status") != "delivered" or "milestone" not in beat:
+            continue
+        key = beat["milestone"]
+        if not isinstance(key, str) or key not in required or key in positions:
+            errors.append(f"Unknown or duplicate short-story milestone: {key}")
+            continue
+        if required[key] == "major" and beat.get("level") != "major":
+            errors.append("Short-story climax requires a delivered major reward")
+        chapter = beat.get("chapter")
+        evidence = beat.get("evidence")
+        if not isinstance(chapter, int) or chapter not in offsets or not isinstance(evidence, list) or not evidence:
+            continue  # The reward ledger reports missing chapters and evidence.
+        snippet = evidence[0]
+        body = strip_markdown(chapter_files[chapter].read_text(encoding="utf-8"))
+        if not isinstance(snippet, str) or not snippet or body.count(snippet) != 1:
+            errors.append(f"Short-story {key} needs a unique first evidence quote from chapter {chapter} prose")
+            continue
+        positions[key] = offsets[chapter] + content_char_count(body[:body.index(snippet)])
+
+    previous = -1
+    for key, ratio, _, _ in milestones:
+        if key not in positions:
+            if complete:
+                errors.append(f"Completed short story needs a delivered {key} milestone")
+            continue
+        position = positions[key]
+        if position <= previous:
+            errors.append(f"Short-story {key} evidence is out of narrative order")
+        if abs(position / target - ratio) > 0.10:
+            warnings.append(f"Short-story {key} evidence at {position} chars; planned near {ratio:.0%} of {target}")
+        previous = position
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
@@ -1180,6 +1230,7 @@ def main() -> int:
     if mode not in VALID_STORY_MODES:
         errors.append(f"project.json storyMode is invalid: {mode}")
     short_story = project.get("shortStory")
+    content_anchors = False
     planned_sections = None
     short_status = None
     target_total = None
@@ -1192,8 +1243,12 @@ def main() -> int:
             not isinstance(target_total, int) or isinstance(target_total, bool) or target_total < 10000
         ):
             errors.append("shortStory.targetTotalChars must be null or an integer of at least 10000")
+        anchor_mode = short_story.get("anchorMode", "sections")
+        if anchor_mode not in ("content", "sections"):
+            errors.append("shortStory.anchorMode must be content or sections")
+        content_anchors = anchor_mode == "content"
         planned_sections = short_story.get("plannedSections")
-        if (
+        if not content_anchors and (
             not isinstance(planned_sections, int)
             or isinstance(planned_sections, bool)
             or not 1 <= planned_sections <= 300
@@ -1360,14 +1415,14 @@ def main() -> int:
                 if markers:
                     errors.append(f"Committed project still has unresolved marker(s) in {relative}: {', '.join(markers)}")
 
-        if mode == "fanqie-short-story" and isinstance(planned_sections, int):
+        if mode == "fanqie-short-story":
             if committed > 0 and target_total is None:
                 errors.append("Short story needs shortStory.targetTotalChars before the first section is committed")
             if short_status == "planning" and committed > 0:
                 errors.append("shortStory.status must change from planning to drafting before the first section is committed")
-            if committed > planned_sections:
+            if not content_anchors and isinstance(planned_sections, int) and committed > planned_sections:
                 errors.append("Committed short-story sections exceed shortStory.plannedSections")
-            if short_status == "complete" and committed != planned_sections:
+            if not content_anchors and short_status == "complete" and committed != planned_sections:
                 errors.append("Completed short story must commit exactly shortStory.plannedSections sections")
             if short_status == "complete" and isinstance(measured_total, int) and measured_total < 10000:
                 errors.append(
@@ -1497,7 +1552,7 @@ def main() -> int:
         if not isinstance(chapter, int) or isinstance(chapter, bool) or chapter <= 0:
             errors.append(f"Reward beat #{index + 1} needs a positive chapter")
             continue
-        if chapter in beat_by_chapter:
+        if chapter in beat_by_chapter and not content_anchors:
             errors.append(f"Multiple reward beats for chapter {chapter}; overlap chapters need one major beat")
         else:
             beat_by_chapter[chapter] = beat
@@ -1611,6 +1666,8 @@ def main() -> int:
                 warnings.append(
                     f"Chapter {chapter} is a side stream and does not count toward the spine cadence; set paysSpine only when it pays the through-line"
                 )
+    elif content_anchors and isinstance(committed, int) and isinstance(target_total, int) and target_total >= 10000:
+        validate_content_payoffs(beats, chapter_files, target_total, committed, short_status == "complete", errors, warnings)
     elif mode == "fanqie-short-story" and isinstance(committed, int) and isinstance(planned_sections, int):
         anchors = short_story_anchors(
             planned_sections,

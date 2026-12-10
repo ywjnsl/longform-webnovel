@@ -165,6 +165,7 @@ def prepare_stage(
     *,
     body_evidence: str | None = None,
     overwrite_first: bool = False,
+    prose: str | None = None,
 ) -> None:
     if stage.exists():
         shutil.rmtree(stage)
@@ -183,7 +184,7 @@ def prepare_stage(
     snippet = body_evidence or f"第{chapter}章的关键兑现终于落在众人眼前。"
     chapter_path = stage / "chapters" / f"第{chapter:04d}章-测试章.txt"
     chapter_path.parent.mkdir(parents=True, exist_ok=True)
-    chapter_text = f"# 第{chapter}章\n\n局面持续推进。{snippet}\n"
+    chapter_text = prose if prose is not None else f"# 第{chapter}章\n\n局面持续推进。{snippet}\n"
     chapter_path.write_text(chapter_text, encoding="utf-8")
     review_dir = stage / "reviews"
     review_dir.mkdir(parents=True, exist_ok=True)
@@ -461,6 +462,91 @@ def test_short_story_mode(base: Path) -> None:
     write_json(project / "project.json", index)
     invalid = json.loads(run(sys.executable, str(SCRIPTS / "validate_project.py"), str(project), expect=1).stdout)
     assert any("storyMode is invalid" in error for error in invalid["errors"])
+
+
+def test_content_based_short_story(base: Path) -> None:
+    # The same complete manuscript can be stored as one or several files.
+    excerpt = ["她当众拿回了旧车钥匙。", "账簿上的名字被换掉了。", "她亲手合上了最后一道门。"]
+    body = "甲" * 2500 + excerpt[0] + "乙" * 2490 + excerpt[1] + "丙" * 2990 + excerpt[2] + "丁" * 2010
+    for sections in ([body], [body[:6000], body[6000:9000], body[9000:]]):
+        project = base / f"content-story-{len(sections)}"
+        stage = base / "content-stage"
+        initialize(project, "章数由正文决定", mode="fanqie-short-story")
+        index = read_json(project / "project.json")
+        assert index["shortStory"]["anchorMode"] == "content" and "plannedSections" not in index["shortStory"]
+        plan = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--write", "--json").stdout)
+        assert [item["targetChars"] for item in plan["milestones"]] == [2500, 5000, 8000]
+        assert plan["added"] == 0 and not read_json(project / "state/rewards.json")["beats"]
+        # Fulfil the contract and create the final evidence on the actual prose.
+        (project / "planning/series-map.md").write_text("人物归宿与伏笔收回已约定。")
+        bundle = hashlib.sha256()
+        for chapter, part in enumerate(sections, 1):
+            prepare_stage(project, stage, chapter, prose=part, body_evidence=part[:12])
+            candidate = read_json(stage / "project.json")
+            ledger = read_json(stage / "state/rewards.json")
+            for item, quote in zip(plan["milestones"], excerpt):
+                if quote in part:
+                    beat = make_beat(chapter, item["level"], item["milestone"], "追回证据", evidence=quote)
+                    ledger["beats"].append({**beat, "milestone": item["milestone"]})
+            write_json(stage / "state/rewards.json", ledger)
+            path = next((stage / "chapters").iterdir())
+            bundle.update(f"chapter:{chapter:04d}:{path.name}\n".encode())
+            bundle.update(path.read_bytes())
+            finished = chapter == len(sections)
+            candidate["shortStory"]["status"] = "complete" if finished else "drafting"
+            write_json(stage / "project.json", candidate)
+            if finished:
+                write_json(stage / "reviews/final-review.json", {
+                    "schemaVersion": 1, "storyMode": "fanqie-short-story", "reviewedThroughChapter": chapter,
+                    "reviewedTextSha256": bundle.hexdigest(), "perspective": "external-reader",
+                    "editorStatus": "pass", "readerStatus": "engaged", "completionIntent": "complete",
+                    "checks": {key: "pass" for key in ("promise", "causality", "continuity", "setupPayoff",
+                              "characterConsequences", "titleResonance", "endingBoundary")},
+                    "resolution": "终局后只写人物归宿，本段没有新的重大兑现。",
+                })
+                missing = dict(ledger, beats=ledger["beats"][:-1])
+                write_json(stage / "state/rewards.json", missing)
+                assert "delivered climax" in commit(project, stage, expect=1)["error"]
+                write_json(stage / "state/rewards.json", ledger)
+            assert commit(project, stage)["ok"]
+        # The longer contract requires a separate payoff before the climax.
+        candidate["shortStory"]["targetTotalChars"] = 15000
+        write_json(project / "project.json", candidate)
+        errors = json.loads(run(sys.executable, str(SCRIPTS / "validate_project.py"), str(project), expect=1).stdout)["errors"]
+        assert any("second-payoff" in error for error in errors)
+
+
+def test_revise_earlier_chapter(base: Path) -> None:
+    project, stage = base / "revise-history", base / "revision-stage"
+    initialize(project, "旧章修订")
+    for number in range(1, 6):
+        prepare_stage(project, stage, number)
+        commit(project, stage)
+    old_path = project / "chapters/第0002章-测试章.txt"
+    before = old_path.read_bytes()
+    latest = project / "chapters/第0005章-测试章.txt"
+    latest_bytes = latest.read_bytes()
+    prepare_stage(project, stage, 2, body_evidence="这次只有第二章的口供变了。")
+    revised = stage / "chapters" / old_path.name
+    index = read_json(project / "project.json")
+    index["totalContentChars"] += content_chars(revised.read_text()) - content_chars(before.decode())
+    write_json(stage / "project.json", index)
+    shutil.copytree(project / "state", stage / "state", dirs_exist_ok=True)
+    shutil.copytree(project / "cast", stage / "cast", dirs_exist_ok=True)
+    failed = commit(project, stage, allow_revision=True, expect=1)
+    assert "Rerun" in failed["error"] and old_path.read_bytes() == before
+    preview = base / "revised-audit-copy"
+    shutil.copytree(project, preview)
+    shutil.copy2(revised, preview / "chapters" / old_path.name)
+    for number in range(3, 6):
+        path = preview / "chapters" / f"第{number:04d}章-测试章.txt"
+        run(sys.executable, str(SCRIPTS / "repetition_audit.py"), str(path), "--project", str(preview),
+            "--output", str(stage / "reviews" / f"第{number:04d}章-repetition.json"))
+    assert commit(project, stage, allow_revision=True, dry_run=True)["chapter"] == 2
+    assert old_path.read_bytes() == before
+    assert commit(project, stage, allow_revision=True)["chapter"] == 2
+    assert old_path.read_bytes() == revised.read_bytes() and latest.read_bytes() == latest_bytes
+    assert read_json(project / "project.json")["lastCommittedChapter"] == 5
 
 
 def test_novella_mode(base: Path) -> None:
@@ -1374,6 +1460,9 @@ def test_migration(base: Path) -> None:
     staged_index = read_json(legacy_revision_stage / "project.json")
     staged_index["totalContentChars"] -= content_chars(legacy_chapter_text)
     write_json(legacy_revision_stage / "project.json", staged_index)
+    run(sys.executable, str(SCRIPTS / "repetition_audit.py"),
+        str(legacy_revision_stage / "chapters/第0003章-旧章.txt"), "--project", str(project),
+        "--output", str(legacy_revision_stage / "reviews/第0003章-repetition.json"))
     commit(project, legacy_revision_stage, allow_revision=True)
 
     backups_before = list((project / ".webnovel" / "backups").iterdir())
@@ -1940,6 +2029,8 @@ def main() -> None:
         base = Path(temporary)
         test_initialization_and_cadence(base)
         test_short_story_mode(base)
+        test_content_based_short_story(base)
+        test_revise_earlier_chapter(base)
         test_novella_mode(base)
         test_committed_project_guards(base)
         test_style_profiles(base)

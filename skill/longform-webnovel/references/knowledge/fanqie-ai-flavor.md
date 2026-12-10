@@ -7,7 +7,7 @@
 > - **可直接用**：六类改写对照表的方向——把「结论」换成「证据」。这与 [writer-context.md](../writing/writer-context.md) 的总原则完全一致。五个注入点里「具体细节」「身体反应」「留白」可用来诊断画面是否空。
 > - **不采，且明确冲突**：
 >   - 「无脏话/无口头语 = AI 味」「偶尔用短句、断句、口语」——项目 [task-workflows.md](../workflow/task-workflows.md) 明写**不得为降分人为增加错误、含混、口语、断句、闲聊或随机障碍**。不要为了"像人"给每个人发口头禅或制造语病。
->   - 量化指标（句长标准差≥8、段落标准差≥15、平均句长 15–25、对话占比 30%–50%、连续同类句式≤2）——项目的 [prose_lint.py](../../scripts/prose_lint.py) / [chapter_metrics.py](../../scripts/chapter_metrics.py) 输出是**编辑风险信号，不是达标线**；对白占比按 [length-modes.md](../workflow/length-modes.md)：长篇短中篇 30%–55%、超 45% 删不改变下一步的回合，短故事不低于 30%。项目 [writer-context.md](../writing/writer-context.md) 还要在不可逆实物高潮那一下才把短句收成长句，不为抬方差随机拉长。
+>   - 量化指标（句长标准差≥8、段落标准差≥15、平均句长 15–25、对话占比 30%–50%、连续同类句式≤2）——项目的 [prose_lint.py](../../scripts/prose_lint.py) / [chapter_metrics.py](../../scripts/chapter_metrics.py) 输出是**编辑风险信号，不是达标线**；对白占比按 [length-modes.md](../workflow/length-modes.md)：番茄短故事不低于 30%。其他题材的句长和对白密度依人物与叙述声音确定。
 >   - 「每章必过一遍人类改写」——项目 [chapter-polisher.md](../review/chapter-polisher.md) 是固定润色节点，但只改有逐字证据和读者代价的问题，无问题不重写，最多一轮定向改稿，作者可叫停。不是每章机器润一遍。
 > - 「AI 出结构，人出语言」「保留人味样本」与项目 [prose-naturalization.md](../writing/prose-naturalization.md) 的作者声音提取一致，可配合 `style_profile.py` 使用。
 > - 平台对 AI 辅助创作的标识要求以官方公告为准。
@@ -104,7 +104,9 @@
 
 ## 七、工具支持
 
-```bash
+以下命令引自外部资料。当前安装包提供的语言扫描工具见本页开头。
+
+```bash external-example
 # 逐条列出 AI 味并给改写建议
 python scripts/ai_flavor_remover.py --file 章节.md --suggest
 

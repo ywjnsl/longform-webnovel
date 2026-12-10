@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -12,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from webnovel_io import backup_files, copy_file_atomic, finite_story_settings, load_json, restore_backup, story_mode, utc_now, write_json_atomic
+from webnovel_io import CHAPTER_TXT_RE, backup_files, copy_file_atomic, finite_story_settings, load_json, restore_backup, story_mode, utc_now, write_json_atomic
 from validate_project import validate_chapter_reviews
 
 
@@ -118,7 +119,7 @@ def release_lock(descriptor: int, lock: Path) -> None:
     lock.unlink(missing_ok=True)
 
 
-def validate_transition(root: Path, staged: dict[str, Path], allow_revision: bool) -> int:
+def validate_transition(root: Path, staged: dict[str, Path], allow_revision: bool) -> list[int]:
     current = load_json(root / "project.json")
     proposed = load_json(staged["project.json"])
     old_committed = current.get("lastCommittedChapter")
@@ -126,13 +127,14 @@ def validate_transition(root: Path, staged: dict[str, Path], allow_revision: boo
     new_draft = proposed.get("latestDraftChapter")
     if not all(isinstance(value, int) and value >= 0 for value in (old_committed, new_committed, new_draft)):
         raise ValueError("Invalid project chapter counters")
-    if new_committed != new_draft:
+    retaining_draft = allow_revision and new_committed == old_committed and new_draft == current.get("latestDraftChapter")
+    if new_committed != new_draft and not retaining_draft:
         raise ValueError("A chapter commit must align latestDraftChapter and lastCommittedChapter")
     current_story = finite_story_settings(current)
     proposed_story = finite_story_settings(proposed)
-    if story_mode(current) == "novella" and current_story.get("status") == "complete":
+    if current_story.get("status") == "complete":
         if not allow_revision or new_committed != old_committed or proposed_story.get("status") != "complete":
-            raise ValueError("Completed novella cannot continue automatically; only explicit revision is allowed")
+            raise ValueError(f"Completed {story_mode(current)} cannot continue automatically; only explicit revision is allowed")
     if (
         proposed_story.get("status") == "complete"
         and current_story.get("status") != "complete"
@@ -144,20 +146,28 @@ def validate_transition(root: Path, staged: dict[str, Path], allow_revision: boo
             raise ValueError("Revision mode may keep the current chapter or advance by one")
     elif new_committed != old_committed + 1:
         raise ValueError(f"Normal commit must advance exactly one chapter from {old_committed}")
-    chapter_prefix = f"chapters/第{new_committed:04d}章-"
-    staged_chapters = [relative for relative in staged if relative.startswith(chapter_prefix)]
-    if any(relative.endswith(".md") for relative in staged_chapters):
-        raise ValueError(f"正文章节必须写成 txt，不要提交 Markdown：{chapter_prefix}*.md")
-    if not any(relative.endswith(".txt") for relative in staged_chapters):
+    chapters = []
+    for relative in staged:
+        path = Path(relative)
+        if path.parts[0] != "chapters":
+            continue
+        match = CHAPTER_TXT_RE.fullmatch(path.name)
+        if path.parent != Path("chapters") or not match:
+            raise ValueError(f"正文章节必须写成 txt：{relative}")
+        number = int(match.group(1))
+        if number < 1 or number > new_committed or (not allow_revision and number != new_committed):
+            raise ValueError(f"Chapter {number} is outside the requested commit range")
+        chapters.append(number)
+        for suffix in ("lint", "review"):
+            review_path = f"reviews/第{number:04d}章-{suffix}.json"
+            if review_path not in staged:
+                raise ValueError(f"Staging needs {review_path}")
+    if not chapters or (new_committed > old_committed and new_committed not in chapters):
         raise ValueError(f"Staging needs chapters/第{new_committed:04d}章-标题.txt")
-    for suffix in ("lint", "review"):
-        review_path = f"reviews/第{new_committed:04d}章-{suffix}.json"
-        if review_path not in staged:
-            raise ValueError(f"Staging needs {review_path}")
     ensemble = proposed.get("ensemble") if isinstance(proposed.get("ensemble"), dict) else {}
     enforce_from = ensemble.get("enforceFromChapter", 1)
     enabled = ensemble.get("enabled", True)
-    if enabled and isinstance(enforce_from, int) and new_committed >= enforce_from:
+    if new_committed > old_committed and enabled and isinstance(enforce_from, int) and new_committed >= enforce_from:
         contract_path = f"contracts/chapter-{new_committed:04d}.json"
         ruling_path = f"intents/chapter-{new_committed:04d}/ruling.json"
         if contract_path not in staged:
@@ -166,50 +176,70 @@ def validate_transition(root: Path, staged: dict[str, Path], allow_revision: boo
             raise ValueError(f"Ensemble chapter {new_committed} needs staged {ruling_path}")
         if f"planning/current-arc.md" not in staged:
             raise ValueError("Ensemble chapter commit needs staged planning/current-arc.md")
-    return new_committed
+    return sorted(set(chapters))
 
 
 def validate_legacy_chapter_revision(
     root: Path,
     shadow: Path,
-    staged: dict[str, Path],
     chapter: int,
     allow_revision: bool,
 ) -> None:
     if not allow_revision:
         return
     current = load_json(root / "project.json")
-    if chapter != current.get("lastCommittedChapter"):
+    if chapter > current.get("lastCommittedChapter"):
         return
     proposed = load_json(shadow / "project.json")
     gate = proposed.get("reviewGate") if isinstance(proposed.get("reviewGate"), dict) else {}
-    enforce_from = gate.get("naturalnessEnforceFromChapter")
-    if not isinstance(enforce_from, int) or isinstance(enforce_from, bool) or chapter >= enforce_from:
+    starts = ("enforceFromChapter", "naturalnessEnforceFromChapter", "repetitionEnforceFromChapter")
+    if all(isinstance(gate.get(key), int) and chapter >= gate[key] for key in starts):
         return
 
-    chapter_prefix = f"chapters/第{chapter:04d}章-"
-    chapter_paths = [
-        shadow / relative
-        for relative in staged
-        if relative.startswith(chapter_prefix) and relative.endswith(".txt")
-    ]
+    # Include earlier prose for the comparison scope without re-auditing those chapters.
+    chapter_paths = {}
+    for path in (shadow / "chapters").glob("*.txt"):
+        match = CHAPTER_TXT_RE.fullmatch(path.name)
+        if match and int(match.group(1)) <= chapter:
+            chapter_paths[int(match.group(1))] = path
     errors: list[str] = []
     decisions = load_json(shadow / "state" / "decisions.json")
-    revision_gate = dict(gate)
-    revision_gate["enforceFromChapter"] = chapter
-    revision_gate["naturalnessEnforceFromChapter"] = chapter
+    revision_gate = {**gate, **dict.fromkeys(starts, chapter)}
     revision_project = dict(proposed)
     revision_project["reviewGate"] = revision_gate
     validate_chapter_reviews(
         shadow,
         revision_project,
-        {chapter: chapter_paths[0]},
+        chapter_paths,
         chapter,
         decisions,
         errors,
     )
     if errors:
         raise ValueError(json.dumps({"ok": False, "errors": errors, "warnings": []}, ensure_ascii=False, indent=2))
+
+
+def validate_revision_dependencies(root: Path, shadow: Path, staged: dict[str, Path]) -> None:
+    """Require downstream audits to have read the revised prose, including old reports without hashes."""
+    revised = {}
+    for relative, source in staged.items():
+        if relative.startswith("chapters/") and (root / relative).is_file():
+            new_bytes = source.read_bytes()
+            if (root / relative).read_bytes() != new_bytes:
+                revised[relative] = hashlib.sha256(new_bytes).hexdigest()
+    if not revised:
+        return
+    for path in (shadow / "reviews").glob("第*章-repetition.json"):
+        report = load_json(path)
+        primary = f"第{report.get('chapter'):04d}章-" if isinstance(report.get("chapter"), int) else ""
+        for relative, digest in revised.items():
+            if primary and Path(relative).name.startswith(primary):
+                continue  # The primary text is already bound by reviewedTextSha256.
+            scope = report.get("scopeFiles")
+            if isinstance(scope, list) and relative in scope:
+                hashes = report.get("scopeTextSha256")
+                if not isinstance(hashes, dict) or hashes.get(relative) != digest:
+                    raise ValueError(f"Rerun {path.name} against the revised {relative}")
 
 
 def main() -> int:
@@ -240,9 +270,13 @@ def main() -> int:
         if not staging.is_dir():
             raise ValueError(f"Staging directory does not exist: {staging}")
         staged = collect_staged_files(staging)
-        chapter = validate_transition(root, staged, args.allow_revision)
+        chapters = validate_transition(root, staged, args.allow_revision)
         shadow = build_shadow(root, staged)
-        validate_legacy_chapter_revision(root, shadow, staged, chapter, args.allow_revision)
+        for chapter in chapters:
+            validate_legacy_chapter_revision(root, shadow, chapter, args.allow_revision)
+        if args.allow_revision:
+            validate_revision_dependencies(root, shadow, staged)
+        chapter = chapters[-1]
         validation = run_validation(shadow)
         if args.dry_run:
             print(json.dumps({"ok": True, "dryRun": True, "chapter": chapter, "validation": validation}, ensure_ascii=False, indent=2))

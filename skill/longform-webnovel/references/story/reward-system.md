@@ -67,7 +67,9 @@
 
 兑现后必须从最终正文提取证据，再把状态改成 `delivered`。不得先把账本写成已兑现，再去凑正文。
 
-**短故事的兑现按目标字数里的位置核对，不按小节派戏。** 位置是：约 10% 开局（不要求回报）、约 25% 试读回报（`small`，动作不同于终局连爆）、约 50% 中点反转（`small`）、约 80% 连爆（`major`）、100% 结局收束（`major`）。`targetTotalChars` 不少于 15000 时，在约 65% 再加一次不同类型的兑现（`small`）。写作时看已写字数占目标的多少。正式项目若仍按章提交，`validate_project.py` 用 `shortStory.plannedSections` 把这些比例换算成章节编号，`ceil(plannedSections × 比例)`；挤在同一节时职责叠在一起，级别取更高的那一档，正文仍要在对应字数位置把这一拍写出来。已提交的锚点在 `rewards.json` 里必须有该章 `status` 为 `delivered` 的 beat，且级别达标：`major` 锚点必须是 `major`，`small` 锚点至少 `small`。递推时 `major` beat 除至少两项 `stateDeltas` 外还必须写具体 `cost`，否则校验拦截。还没写到的位置只需在纲里有 `planned` beat，缺漏只告警不阻断。
+新建短故事默认使用 `shortStory.anchorMode = "content"`。`plan_cadence.py --json` 显示全文目标字数上的预计位置。实际兑现后，在既有 beat 上填 `milestone`，依次使用 `preview`（约 25%）、`midpoint`（约 50%）、`climax`（约 80%）。目标不少于 15000 字时，在中点与连爆之间增加 `second-payoff`（约 65%）。连爆用 `major`，其他节点至少为 `small`。收束由全文终审检查，可单独成节。
+
+同一份正文文件可以有多条 beat。`chapter` 指向证据所在文件，`evidence[0]` 选在该文件正文中能唯一定位的逐字短引。校验器用前文累计有效字数和引文位置检查顺序，完结时检查节点是否齐全。位置偏离参考比例超过十个百分点时提示编辑复核。没有 `anchorMode` 的旧项目及显式指定 `--sections N` 的项目继续按 `plannedSections` 映射和验收。
 
 ## 收益、支配与持续负担
 

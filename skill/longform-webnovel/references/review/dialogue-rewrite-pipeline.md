@@ -50,7 +50,7 @@
 
 - 改单里的超 30 字念条款、含 3+ 句号台词、超长段：条数下降，或最长段变短。身份性长句、电话絮叨、系统念记录不要求下降。
 - 逼问节点的问号从零变有。全场问号变多不算过关。
-- 说字标签只计脚本里的「说道/问道/开口道/低吼道」一类，改单范围内密度下降。[writer-context.md](../writing/writer-context.md) 与 [prose-naturalization.md](../writing/prose-naturalization.md) 里的「三成」是扫稿印象，不另作本步达标线。
+- 说字标签只计脚本里的「说道/问道/开口道/低吼道」一类，改单范围内密度下降。[prose-naturalization.md](../writing/prose-naturalization.md) 里的「三成」是扫稿印象，不另作本步达标线。
 - 制度词从当事人嘴里挪走之后，`officialTermLines` 下降。留在单据、屏幕、值班电话里的不要求清零。
 - 对白占比的区间以 [length-modes.md](../workflow/length-modes.md) 为准。本步不靠加减对白去凑区间。
 

@@ -85,7 +85,7 @@ python3 <skill-dir>/scripts/prose_lint.py <章节文件> \
 
 只有全部 `checks` 为 `pass`、哈希覆盖所有已提交章节且 `completionIntent` 为 `complete` 时，才可把 `shortStory.status` 改为 `complete`。
 
-终审哈希用校验器的 `chapter_bundle_digest`，不是把全文拼接后直接哈希。算法：从第 1 章到 `lastCommittedChapter` 按章号升序，每章先写入 UTF-8 字节 `chapter:NNNN:文件名\n`（章号四位补零，文件名含 `.txt`），紧接着写入该章文件的原始字节（`read_bytes()`，不做任何规范化），逐章累进 SHA-256。缺号章跳过。改过任何一章正文、章名或章数后必须重算。短故事最后一节的章提交与终审是两步：先按普通章提交并暂存 `final-review.json`，校验通过后再把 `shortStory.status` 改为 `complete`；`status` 变化本身不通过章提交事务写入。
+终审哈希用校验器的 `chapter_bundle_digest`，不是把全文拼接后直接哈希。算法：从第 1 章到 `lastCommittedChapter` 按章号升序，每章先写入 UTF-8 字节 `chapter:NNNN:文件名\n`（章号四位补零，文件名含 `.txt`），紧接着写入该章文件的原始字节（`read_bytes()`，不做任何规范化），逐章累进 SHA-256。缺号章跳过。改过任何一章正文、章名或章数后必须重算。短故事最后一节与绑定全书的终审、`shortStory.status = complete` 一同暂存并提交；若最后一节已经入库，可用正式修订事务完成终审。
 
 `novella` 复用以上全文终审结构，`storyMode` 改为 `novella`，并在 `checks` 增加 `subplots`（副线闭合）、`characterDestinations`（人物归宿）及 `lengthContract`（篇幅合同）三项。通过后更新 `finiteStory.status`，与最后一章一起暂存终审。章数不作为完结配额；明确字数下限、线程闭合和最后一章的结局级 `major` 回报仍须满足。
 

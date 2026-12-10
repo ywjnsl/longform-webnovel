@@ -54,7 +54,7 @@ staging/
 
 - **staging 必带五个文件**：`project.json`、`state/story-state.json`、`state/threads.json`、`state/rewards.json`、`state/cast-arcs.json`。少任何一个，`collect_staged_files` 直接报 `Staging is missing required files`。其余未变文件可省略，脚本从正式项目构造预览；但顶层目录只允许 `project.json`、`canon`、`planning`、`state`、`chapters`、`reviews`、`sessions`、`cast`、`contracts`、`intents`，其他目录或符号链接会被拒。群像强制章另需 `contracts/chapter-NNNN.json`、`intents/chapter-NNNN/ruling.json`、`planning/current-arc.md` 和上场角色 `cast/{id}/state.json`。
 - **正史模板占位符必须在提交前填成正文事实**：`canon/story-contract.md`、`canon/characters.md`、`canon/world.md`、`canon/laws.md`、`planning/current-volume.md`、`planning/rolling-outline.md`、`planning/current-arc.md`、`planning/series-map.md` 等若仍留「待填写」「待确认」「待规划」，校验拦截。新建项目后先把这些模板按已有正文填实，不要带着空纲走到提交。`canon/publishing-package.md` 可保留 `unconfirmed` 状态，但要清掉占位符文字。
-- **章号必须对齐**：`project.json` 的 `latestDraftChapter` 与 `lastCommittedChapter` 要等于本次提交章号；普通提交只允许从最后已提交章正好前进一章，跳章会被拒。修订旧章才用 `--allow-revision`。
+- **章号必须对齐**：`project.json` 的 `latestDraftChapter` 与 `lastCommittedChapter` 在新增章节时等于新章号并前进一章。单独修订旧章时使用 `--allow-revision`，保留全书提交进度和已有草稿进度，四份状态快照对齐已提交章。
 - **证据必须是正文逐字子串**：审稿 finding、`rewards.beats[].evidence` 等要能在对应章节原文里逐字找到。指标字符串（如"句长偏匀质"）或事后加的章节标注都不算证据；lint 报出 finding 时，从正文里挑一句真实短句作为证据写进报告，不要写死 `findings: []`，也不要为过检机械改句。枚举与必填字段见 [project-system.md](project-system.md) 与 [reward-system.md](../story/reward-system.md)。
 - **字数口径**：`project.json.totalContentChars` 用 `chapter_metrics.py` 的 `contentChars` 逐章累加，不能用把标题和标记算进去的裸字符数，也不能用裸字符数替换整本总量。修订旧章用新旧 `contentChars` 差值更新。
 - **终审哈希用专用算法**：`reviews/final-review.json` 的 `reviewedTextSha256` 不是全文直接哈希，算法见 [review-system.md](../review/review-system.md) 的终审部分。
@@ -109,7 +109,7 @@ python3 <skill-dir>/scripts/commit_chapter.py \
 python3 <skill-dir>/scripts/commit_chapter.py --project <项目目录> --staging <staging目录> --dry-run
 ```
 
-明确修订旧章时增加 `--allow-revision`。仍需保持所有状态快照与 `lastCommittedChapter` 一致。
+明确修订旧章时增加 `--allow-revision`。暂存实际改动的章和对应审稿，四份状态快照保持最新进度，按字数差更新总量。可沿用正式项目中未变化的合同与裁定。后续重复审计若比较过改动章，应在含修订正文的项目副本中重跑，再暂存更新的报告及受影响的重复例外。长篇默认影响随后五章，短故事影响全部后续分节。工具用 `scopeTextSha256` 核对比较对象版本。
 
 ## 恢复备份
 

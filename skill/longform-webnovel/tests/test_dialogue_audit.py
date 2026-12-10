@@ -23,6 +23,11 @@ class DialogueAuditTests(unittest.TestCase):
         self.assertEqual(1, metrics["longLinesOver30"])
         self.assertEqual(1, metrics["linesWith3PlusPeriods"])
 
+    def test_periods_are_independent_of_length_and_questions(self) -> None:
+        self.assertEqual(1, line_metrics("“来。坐。吃。”")["linesWith3PlusPeriods"])
+        questions = "“你昨天到底是几点钟从学校回来的？路上究竟有没有遇到刚走的张老师？为什么过了这么久才告诉我？”"
+        self.assertEqual(0, line_metrics(questions)["linesWith3PlusPeriods"])
+
     def test_question_and_official_term_lines(self) -> None:
         body = "“谁改的？”\n\n“这个已经归档，等工号下来再核。”"
         metrics = line_metrics(body)

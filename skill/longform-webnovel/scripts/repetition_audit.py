@@ -147,6 +147,9 @@ def analyze_paths(
         ).hexdigest(),
         "claim": "editorial-repetition-signals-not-authorship-detection",
         "scopeFiles": [f"chapters/{path.name}" for path in paths],
+        "scopeTextSha256": {
+            f"chapters/{path.name}": hashlib.sha256(path.read_bytes()).hexdigest() for path in paths
+        },
         "thresholds": {
             "exactMinChars": EXACT_MIN_CHARS,
             "nearMinChars": NEAR_MIN_CHARS,

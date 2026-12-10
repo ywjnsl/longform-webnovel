@@ -18,7 +18,6 @@ from webnovel_io import content_char_count, strip_markdown, write_json_atomic
 
 DIALOGUE_RE = re.compile(r"[“\"]([^”\"]+)[”\"]")
 SPEECH_TAG_RE = re.compile(r"[\u3400-\u9fff]{1,4}(?:说道|问道|笑道|冷声道|沉声道|回答道|开口道|低吼道|喊道|骂道)")
-SENTENCE_SPLIT_RE = re.compile(r"[。！？!?]+")
 OFFICIAL_TERMS = ("归档", "假别", "待核", "工号", "区域", "提交", "流程", "系统", "备案", "台账", "审批")
 
 
@@ -29,7 +28,7 @@ def line_metrics(text: str) -> dict:
     total_chars = content_char_count(body)
 
     long_lines = [line for line, n in zip(lines, lengths) if n > 30]
-    multi_period = [line for line in lines if len(SENTENCE_SPLIT_RE.findall(line)) >= 3 and content_char_count(line) > 30]
+    multi_period = [line for line in lines if line.count("。") >= 3]
     questions = [line for line in lines if "？" in line or "?" in line]
     official = [line for line in lines if any(term in line for term in OFFICIAL_TERMS)]
     tags = SPEECH_TAG_RE.findall(body)
