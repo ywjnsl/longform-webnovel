@@ -31,9 +31,10 @@
 2. **结构先于语言**：先按篇幅位置检查结构问题——该阶段该发生的不可逆变化有没有发生，收束类型是否越位。结构问题不由润色解决，报告给编辑，不在这里补写，也不靠补一节来修。
 3. **取证据**：逐处定位问题句，写出原文逐字片段与具体读者代价。无证据不进入改写。
 4. **三步改写判断**：先判该不该改（画面句一个字别加）→ 再判改多大（删掉后画面塌不塌）→ 最后判改够没有（遮名字测、情绪词换行为、出声念一遍）。方法见 [prose-naturalization.md](../writing/prose-naturalization.md)。
-5. **一轮定向改稿**：最多自动改一次。保存改前原稿与哈希，只动问题段，不扩成新场面，不改成更短的功能金句段。
-6. **复核**：改后核对事实、声音、字数变化和前后接续；字数低于原稿 90% 时复核有效内容是否损失，不自动补字。
-7. **交回**：把最终正文、改前/改后哈希、改动类别、未处理项交给 [review-system.md](review-system.md) 的正式审稿。报告绑定最终正文 SHA-256。
+5. **对白成段时并进流水线**：症状已经是语体错位、长句挤掉动作或对白同声，且 [dialogue-craft.md](../writing/dialogue-craft.md) 判定问题成立、范围超过眼前几句时，这一轮按 [dialogue-rewrite-pipeline.md](dialogue-rewrite-pipeline.md) 做。先定性，再动句。手法用 dialogue-craft 的四招。`scripts/dialogue_audit.py <正文> --baseline <改前稿>` 只在流水线第①步跑。仍算下面这一轮定向改稿，不另开一轮。
+6. **一轮定向改稿**：最多自动改一次。第 5 步已经落地的对白，就是这一轮，这里不再改第二遍。保存改前原稿与哈希，只动问题段，不扩成新场面，不改成更短的功能金句段。
+7. **复核**：改后核对事实、声音、字数变化和前后接续；字数低于原稿 90% 时复核有效内容是否损失，不自动补字。
+8. **交回**：把最终正文、改前/改后哈希、改动类别、未处理项交给 [review-system.md](review-system.md) 的正式审稿。报告绑定最终正文 SHA-256。
 
 ## 与四层扫稿的关系
 
@@ -55,6 +56,7 @@
 
 ## 引用
 
+- 对白流水线的入口在上面第 5 步：[dialogue-rewrite-pipeline.md](dialogue-rewrite-pipeline.md)
 - 四层扫稿与三步改写：[prose-naturalization.md](../writing/prose-naturalization.md)
 - 自然度审稿门禁：[webnovel-naturalness-review.md](webnovel-naturalness-review.md)
 - 番茄标点与篇幅收口：[fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md)、[length-modes.md](../workflow/length-modes.md)

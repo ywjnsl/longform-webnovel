@@ -183,5 +183,6 @@ python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <
 - `scripts/opening_audit.py`：按有效字符口径截取短故事前 100/200/300 字窗口，输出入口审稿所需的文本与基础指标；不代替语义判断。
 - `scripts/merge_chapters.py`：仅在番茄短故事标记 `complete` 后，将已提交 txt 分节合并为 `{书名}-合成稿.txt`，可移除首行章名，并验证有效字数不变。长篇与短中篇调用会被拒绝。
 - `scripts/prose_lint.py`：扫描模板化语言和项目基线漂移，只输出编辑风险信号。
+- `scripts/dialogue_audit.py`：对白句级体检。统计超 30 字台词、句内 3 处以上句号、问号、制度词、`说道/问道/开口道/低吼道` 一类标签、最长段与对白占比。`--baseline` 只比较方向。编辑在 [dialogue-rewrite-pipeline.md](../review/dialogue-rewrite-pipeline.md) 第①步使用；写手起草时不跑。数字不是达标线。
 - `scripts/repetition_audit.py`：检查当前章节内及规定前文范围中的长句精确重复与高相似复述，输出哈希绑定的编辑证据。
 - `scripts/validate_project.py`：校验项目结构、JSON 状态、剧情线窗口、爽点正文证据、模式重复、群像合同/意图和提交一致性。

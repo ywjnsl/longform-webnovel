@@ -26,7 +26,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 - 主线是人和人之间的处境、欲望与关系，不是单据、过磅单、合同条款、公证或窗口流程。物件和规则只替冲突背书；不能拿核账、跑手续、签字和锁门当整篇主戏，也不能把结局写成流程办结。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
-- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 执行四层扫稿和三个自检；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)，对白同声再读 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事另按 [fanqie-signing-quality.md](references/fanqie/fanqie-signing-quality.md) 看前约 3000 字是否还在同一口小事实上拉锯、试读结束前是否已有一次不同于连爆的小兑现、爆点是否全堆在后段。
+- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 执行四层扫稿和三个自检；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事另按 [fanqie-signing-quality.md](references/fanqie/fanqie-signing-quality.md) 看前约 3000 字是否还在同一口小事实上拉锯、试读结束前是否已有一次不同于连爆的小兑现、爆点是否全堆在后段。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
@@ -43,7 +43,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 ## 按任务读取
 
-参考按职责分目录，只打开表里点名的文件：`workflow` 管流程和项目，`writing` 管正文与改稿，`story` 管人物、延伸和兑现，`fanqie` 管番茄检查，`review` 管审稿，`publishing` 管市场和发布。
+参考按职责分目录，只打开表里点名的文件：`workflow` 管流程和项目，`writing` 管正文与改稿，`story` 管人物、延伸和兑现，`fanqie` 管番茄检查，`review` 管审稿，`publishing` 管市场和发布，`knowledge` 是番茄专家资料库的本地存档（15 对话工程、14 金句工程、20 去AI味手册），只作手法池和诊断线索，冲突时以项目现行规则为准，入口见 [knowledge/README.md](references/knowledge/README.md)。
 
 详细操作见 [task-workflows.md](references/workflow/task-workflows.md) 的对应小节，常用脚本也在该文件末尾。只读当前任务需要的部分。
 
@@ -57,7 +57,8 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 | 卷纲、扩展、兑现设计 | [continuation-engine.md](references/story/continuation-engine.md)、[reward-system.md](references/story/reward-system.md)；写手只接收当前已选定的事实与限制 |
 | 人物、群像、关系设计 | [supporting-cast.md](references/story/supporting-cast.md)、[ensemble-character.md](references/story/ensemble-character.md)；关系转折或连续性问题再读 [narrative-continuity.md](references/writing/narrative-continuity.md) |
 | 战力、合作、利益与误判诊断 | [conflict-and-inference.md](references/writing/conflict-and-inference.md)、[fanqie-consistency.md](references/fanqie/fanqie-consistency.md) |
-| 正文出现具体写法问题 | [chapter-craft.md](references/writing/chapter-craft.md)按问题选节；对白同声读 [dialogue-craft.md](references/writing/dialogue-craft.md)，空间或动作难懂读 [scene-craft.md](references/writing/scene-craft.md)；问题明确后才补读 |
+| 正文出现具体写法问题 | [chapter-craft.md](references/writing/chapter-craft.md)按问题选节；空间或动作难懂读 [scene-craft.md](references/writing/scene-craft.md)；问题明确后才补读 |
+| 对白同声、像在对条款、语体错位，或要成段改对白 | 写手读 [dialogue-craft.md](references/writing/dialogue-craft.md)，对上「吵架写成核对」就改眼前几句。编辑在润色节点确认问题成立后，走 [dialogue-rewrite-pipeline.md](references/review/dialogue-rewrite-pipeline.md)；`scripts/dialogue_audit.py <正文> --baseline <改前稿>` 只在流水线第①步使用。`knowledge/` 不参与这几步 |
 | 选文风、参考作者、提炼写法 | [style-system.md](references/writing/style-system.md)；建立个人声音或诊断AI味读prose-naturalization，不以检测分数决定文笔 |
 | 仿写、参考故事再创作 | [reference-adaptation.md](references/publishing/reference-adaptation.md)，使用 `reference_guard.py` 与 `story_overlap.py` 核查复用风险 |
 | 修订旧稿、自检或改乱了 | [fanqie-revision.md](references/fanqie/fanqie-revision.md)，先定问题与范围，再选择不改、小改或请示大改 |
