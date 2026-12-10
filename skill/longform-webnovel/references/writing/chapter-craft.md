@@ -29,9 +29,9 @@
 
 ## 短故事按字数写
 
-`fanqie-short-story` 是一整篇，靠不铺。先定不少于一万字的目标。冲突可以有多条，最后在连爆里一起见分晓。物件只在主承诺靠它串起来时才用。前 200 字冲突已经发生，会失去的东西能指出来；选择最晚在约 400 字落地。试读结束前一次小兑现，动作不同于终局连爆。中段把情绪压到一处最低，只演一轮。目标不少于 15000 字时，反转和连爆之间再加一次不同类型的兑现。约五分之四处一次连爆：主角亲手做完标题那一下，对方失败，结果当场看得见。连爆之后把答应过的人和关系写清楚，可收死可留白，不能断得不清不楚，最后停在主角的话或她亲手做完的选择上。不要先标 `opening`、`middle`、`turn`、`closing` 再逐节填。直接对白不低于 30%；超过 45% 时删掉不改变下一步的回合。每约 300 字要有新信息、新动作或新情绪。
+`fanqie-short-story` 的目标字数、起草批次、试读回报、连爆、对白比例和收尾以 [length-modes.md](../workflow/length-modes.md) 为准。
 
-按 [length-modes.md](../workflow/length-modes.md) 用已写字数对照目标。段落停在当前动作的自然位置，不插入 `1.`、`2.` 分节号，也不在结尾把各层含义讲完。对白主要交锋难以区分声音，或读起来像在对条款时，按 [dialogue-craft.md](dialogue-craft.md) 定位。成段要改完时，编辑走 [dialogue-rewrite-pipeline.md](../review/dialogue-rewrite-pipeline.md)。
+段落停在当前动作的自然位置，不插入 `1.`、`2.` 分节号，也不在结尾把各层含义讲完。对白主要交锋难以区分声音，或读起来像在对条款时，按 [dialogue-craft.md](dialogue-craft.md) 定位。成段要改完时，编辑走 [dialogue-rewrite-pipeline.md](../review/dialogue-rewrite-pipeline.md)。
 
 当前事件应推进已有行动、理解或关系；阶段结果未落定不能直接判一个文本切片无价值。先完成 [ensemble.md](../story/ensemble.md) 的意图与裁定，正文到阈值切章，不为给本章安排结局而发明关键选择。
 

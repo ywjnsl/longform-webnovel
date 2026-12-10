@@ -5,7 +5,7 @@
 > 来源：番茄专家知识库 14 号，口径 2026-09。三模式均可取用。
 >
 > - **可直接用**：名场面三条件（有反差/有见证者/有代价）、名场面五拍结构。短故事里"五拍"落在最后一次连爆上，按 [length-modes.md](../workflow/length-modes.md) 的位置走，不按章排；连爆那一下用叙述落一笔，不能只靠台词。
-> - **当信号用，不当配额用**：金句四结构与自检。本项目 [writer-context.md](../writing/writer-context.md)、[chapter-polisher.md](../review/chapter-polisher.md) 把"主题金句封口""换人复读标题隐喻"列为问题，金句只能在高光释放处自然出现。原文「每章最多 1 句」「「我」字宣言型 ≤5 句」只是防中二的提醒，不是要按数派发，更不能用金句替读者把含义讲完。
+> - **当信号用，不当配额用**：金句四结构与自检。本项目 [prose-naturalization.md](../writing/prose-naturalization.md)、[chapter-polisher.md](../review/chapter-polisher.md) 把"主题金句封口""换人复读标题隐喻"列为问题，金句只能在高光释放处自然出现。原文「每章最多 1 句」「「我」字宣言型 ≤5 句」只是防中二的提醒，不是要按数派发，更不能用金句替读者把含义讲完。
 > - **不采**：高光场面按"每 1–2 / 3–5 / 10 / 30 章"的频率表。本项目兑现按贯穿线段序，不锁章号，见 [task-workflows.md](../workflow/task-workflows.md)。
 > - 金句须原创，不摘抄他人作品。
 
