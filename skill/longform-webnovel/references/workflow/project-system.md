@@ -106,7 +106,7 @@
 - `rewards.json`：`level` 用 `small`/`major`；`status` 用 `planned`/`delivered`/`needs-review`；`rewardType` 用 `power`/`status`/`relationship`/`truth`/`resource`/`revenge`/`emotional`/`escape`/`achievement`/`other`（未完成计划可 `unassigned`）。`small` 至少一项 `stateDeltas`，`major` 至少两项且必须有具体 `cost`。
 - `cast-arcs.json`：`tier` 用 `anchor`/`recurring`/`cameo`；`narrativeRole` 用 `ally`/`rival`/`antagonist`/`foil`/`mentor`/`family`/`romantic`/`civilian`/`other`；`status` 用 `active`/`deferred`/`resolved`/`departed`/`dead`；`arcPhase` 用 `none`/`setup`/`pressure`/`choice`/`consequence`/`changed`/`closed`，非 cameo 角色必须有活跃 `arcPhase`。`presence` 的 `state` 用 `onstage`/`offline`，`return` 用 `continues`/`later-volume`/`closed`。
 
-**证据逐字约束**：`rewards.beats[].evidence` 与审稿报告里的 `evidence` 必须是对应章节正文的逐字子串，校验器会在正文里核对。写成概括、加章号标注或用指标字符串替代都会判错。证据取正文里的真实句子。短故事不要为了分节去写 `N.` 标记。
+**证据逐字约束**：`rewards.beats[].evidence` 与审稿报告里的 `evidence` 必须是对应章节正文的逐字子串，校验器会在正文里核对。写成概括、加章号标注或用指标字符串替代都会判错。证据取正文里的真实句子。短故事的节号是开篇之后独占一行的 `N、`，证据引文不要把节号行写进去。
 
 `threads.json` 中每条线索至少包含：
 
