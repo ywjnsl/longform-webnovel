@@ -25,7 +25,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 - 规则交涉与职业场面保留会改变人物选择的细节，叙述重心由题材和故事合同决定。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
-- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事另按 [fanqie-signing-quality.md](references/fanqie/fanqie-signing-quality.md) 看前约 3000 字是否还在同一口小事实上拉锯、试读结束前是否已有一次不同于连爆的小兑现、爆点是否全堆在后段。
+- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事另按 [fanqie-signing-quality.md](references/fanqie/fanqie-signing-quality.md) 看前约 3000 字是否还在同一口小事实上拉锯、试读结束前是否已有一次不同于连爆的小兑现、爆点是否全堆在后段。情绪按 [length-modes.md](references/workflow/length-modes.md) 的「情绪要叠加」：三下叠成一条；换窗口重讲同一条规矩不算新进展；证人不得在连爆动作之前宣布改口，连爆之后不得换嘴把同一句再传开。只卡住「不签、拿走、今天办不成」而没有人付出代价改口，爽点不算落地。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
