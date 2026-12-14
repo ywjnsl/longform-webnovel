@@ -19,13 +19,13 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 - 尊重作者确认的故事合同、篇幅模式、人物选择、叙述权限与个人声音。参考作品只提炼可迁移手法，不搬专名、剧情链或标志性表达。
 - `serial` 与 `novella` 以事件为写作单位：先明确接下去发生的这一件事，连续写并实测字数，到约2500个有效字在已写文本中切下一章。2500是切分阈值，不是“写一章约2500字”的创作目标；不预分每章的剧情、拍数或收尾。切点可以在同一场面中途，下一章从断处接续；标题按切出的内容后定。不把细纲逐条扩写成段落。
-- 番茄短故事按 [length-modes.md](references/workflow/length-modes.md) 约定目标字数、起草方式、兑现和收尾；长篇按卷、短中篇按全书阶段规划。
+- 番茄短故事按 [length-modes.md](references/workflow/length-modes.md) 约定目标字数、起草方式、兑现和收尾；长篇按卷规划，[大兑现后从它改变的局面接着写](references/story/continuation-engine.md)；短中篇按 [全书终点与阶段](references/workflow/novella.md) 倒查中段和副线。
 - 角色是项目内 `cast/{id}/` skill。筹备先对齐正史、角色意图与法则裁定；正文之后才抽取事实更新状态，计划与推断不能提前写成正史。
 - 允许人物没想明白、感受矛盾、关系暂不变化。推进可以跨章落定，不为每场补成长、误判、损失、回报或主题总结。
 - 规则交涉与职业场面保留会改变人物选择的细节，叙述重心由题材和故事合同决定。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
-- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事另按 [fanqie-signing-quality.md](references/fanqie/fanqie-signing-quality.md) 看前约 3000 字是否还在同一口小事实上拉锯、试读结束前是否已有一次不同于连爆的小兑现、爆点是否全堆在后段。情绪按 [length-modes.md](references/workflow/length-modes.md) 的「情绪要叠加」：三下叠成一条；换窗口重讲同一条规矩不算新进展；证人不得在连爆动作之前宣布改口，连爆之后不得换嘴把同一句再传开。只卡住「不签、拿走、今天办不成」而没有人付出代价改口，爽点不算落地。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
+- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：第一场尽早让选择产生后果，试读结束前给一次独立的小兑现；切掉重复拉扯，不把甜宠、悬疑和现实反击写成同一种摊牌。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
