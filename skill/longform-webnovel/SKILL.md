@@ -25,7 +25,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 - 规则交涉与职业场面保留会改变人物选择的细节，叙述重心由题材和故事合同决定。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
-- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：第一场尽早让选择产生后果，试读结束前给一次独立的小兑现；切掉重复拉扯，不把甜宠、悬疑和现实反击写成同一种摊牌。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
+- 正文把判断写成当场看得见的证据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：第一场让选择产生后果，试读前先给独立的小兑现，终局把主回报集中写成可见的因果；情绪强弱不看音量，节末不强配悬念。现实打脸看对方当场失去什么，不把这套摊牌套给甜宠或悬疑。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
