@@ -53,33 +53,41 @@ python3 skill/longform-webnovel/scripts/init_project.py \
 
 语言风险扫描只提供编辑调查信号，不判断文本是否由 AI 创作，也不输出作者身份概率。
 
-## 安装
+## 在多台电脑上用 Git 同步
 
-克隆仓库后，将 Skill 目录复制到 Codex 默认 Skill 位置：
+Git 管理写作工具与[共享创作经验](skill/longform-webnovel/references/writing/shared-experience.md)。即使没有历史聊天和私人稿件，新会话也能读到作者认可的写作取舍。每次复盘先把未验证的想法留在本地，有可复用的经验再按[发布后反馈](skill/longform-webnovel/references/publishing/performance-feedback.md)脱敏后更新仓库。不要提交 `创作稿/`、后台截图、原始数据、收益或私用压缩包。
+
+首次在一台电脑上安装，准备好 Git 和 Python，推荐 Python 3.11。Windows 可以把 `python3` 换成 `py -3`。
 
 ```bash
 git clone https://github.com/ywjnsl/longform-webnovel.git
-cp -R longform-webnovel/skill/longform-webnovel ~/.codex/skills/
-mkdir -p ~/.cursor/skills/longform-webnovel
-cp longform-webnovel/cursor-skill/SKILL.md ~/.cursor/skills/longform-webnovel/SKILL.md
+cd longform-webnovel
+python3 -X utf8 sync_skill.py --apply
 ```
 
-在仓库根目录更新安装副本时，先用只读检查查看差异，再同步。命令只覆盖仓库提供的文件，保留安装目录中的额外文件。
+已有仓库时，在 `main` 分支的仓库根目录更新。拉取成功后再同步。
 
 ```bash
-rsync -acni --exclude=__pycache__ --exclude=.DS_Store skill/longform-webnovel/ ~/.codex/skills/longform-webnovel/
-diff -u cursor-skill/SKILL.md ~/.cursor/skills/longform-webnovel/SKILL.md
-rsync -ac --exclude=__pycache__ --exclude=.DS_Store skill/longform-webnovel/ ~/.codex/skills/longform-webnovel/
+git pull --ff-only
+python3 -X utf8 sync_skill.py --apply
+```
+
+`--apply` 只复制 Git 跟踪的写作工具文件，先备份将被覆盖的文件，再逐项核对内容。安装目录默认是 `~/.codex/skills/longform-webnovel`，也可通过 `CODEX_HOME` 或 `--codex-home` 指定 Codex 根目录。原有额外文件保留。仅查看差异用 `python3 -X utf8 sync_skill.py --check`，有差异时返回 1。工具检查只比较当前工作区和安装副本，不能代替从远端拉取。请在新会话里使用更新后的工具。
+
+如需 Cursor 入口，按默认安装位置另行复制。
+
+```bash
+mkdir -p ~/.cursor/skills/longform-webnovel
 cp cursor-skill/SKILL.md ~/.cursor/skills/longform-webnovel/SKILL.md
 ```
 
-同步后重复前两条，只读检查无输出即表示仓库提供的文件已对齐。
+## 可选的私人稿件迁移
 
-重新打开 Codex 任务后，可直接调用：
+在仓库根目录运行 `python3 -X utf8 portable.py --pack`。Windows 可以用 `py -3 -X utf8 portable.py --pack`。把生成的 `创作换机包-日期-时间.zip` 私下传到另一台电脑，解压到新目录，用 Codex 打开含 `AGENTS.md` 的「私人创作工作区」。包内自带写作规则和脚本，无需覆盖电脑上已有的版本。可用 `python3 -X utf8 portable.py --check` 核对随包工具。建议使用 Python 3.11。
 
-```text
-$longform-webnovel 帮我策划一部可以长期连载但不注水的中文网文。
-```
+打包范围包含写作工具、`创作稿/创作经验.md`、每个 `创作稿/书名/` 下的 TXT 文稿、`复盘.md` 和 `performance/书名-复盘/` 内的 JSON 记录。请核对命令列出的私人资料。原始截图、聊天、其他附件以及正式项目的正史和备份不在包内。长篇、短中篇及正式短故事项目另带完整项目目录。
+
+这是打包时的快照。新增作品或[发布复盘](skill/longform-webnovel/references/publishing/performance-feedback.md)后，在有最新记录的那台电脑重新打包。两边都有修改时先保留两份，按版本合并。工具校验不会阻止修改正文或更新经验，也无法保证不同模型给出相同的创作结果。
 
 ## 仓库结构
 

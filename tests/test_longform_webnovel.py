@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1229,6 +1230,82 @@ def test_performance_feedback(base: Path) -> None:
     assert "reads cannot exceed impressions" in joined and "windowStart cannot be after windowEnd" in joined
 
 
+def test_skill_sync(base: Path) -> None:
+    repo = base / "另一台电脑的仓库"
+    home = base / "另一台电脑的安装目录"
+    package = repo / "skill/longform-webnovel"
+    installed = home / "skills/longform-webnovel"
+    shared = Path("references/writing/shared-experience.md")
+    (package / shared).parent.mkdir(parents=True)
+    for name in (shared, Path("SKILL.md")):
+        shutil.copyfile(SCRIPTS.parent / name, package / name)
+    shutil.copyfile(ROOT / "sync_skill.py", repo / "sync_skill.py")
+    run("git", "-C", str(repo), "init", "-q")
+    run("git", "-C", str(repo), "add", "--", "skill")
+    (package / "私人记录.md").write_text("仅本地可见", encoding="utf-8")
+    cmd = (sys.executable, str(repo / "sync_skill.py"), "--codex-home", str(home))
+    run(*cmd, "--check", expect=1)
+    assert not home.exists()
+    run(*cmd, "--apply")
+    assert (installed / shared).read_bytes() == (package / shared).read_bytes()
+    assert not (installed / "私人记录.md").exists()
+    assert not (home / "backups").exists()
+    (installed / "保留.md").write_text("自用", encoding="utf-8")
+    (installed / shared).write_text("旧版", encoding="utf-8")
+    assert shared.as_posix() in run(*cmd, "--check", expect=1).stdout
+    run(*cmd, "--apply")
+    run(*cmd, "--check")
+    run(*cmd, "--apply")
+    assert (installed / "保留.md").read_text(encoding="utf-8") == "自用"
+    backups = list((home / "backups").glob("*/" + shared.as_posix()))
+    assert len(backups) == 1 and backups[0].read_text(encoding="utf-8") == "旧版"
+
+
+def test_portable_story(base: Path) -> None:
+    home = base / "写作 甲"
+    book = home / "创作稿" / "试稿"
+    book.mkdir(parents=True)
+    for name in ("portable.py", "LICENSE"):
+        shutil.copyfile(ROOT / name, home / name)
+    shutil.copytree(ROOT / "skill", home / "skill")
+    story = book / "试稿.txt"
+    story.write_bytes("第一行\r\n第二行".encode("utf-8-sig"))
+    (book / "复盘.md").write_text("待验证", encoding="utf-8")
+    (book.parent / "创作经验.md").write_text("偏好", encoding="utf-8")
+    (book / "截图.png").write_bytes(b"private")
+    data = dict(schemaVersion=1, platform="测试", windowStart="2026-08-29", windowEnd="2026-08-31",
+                recommendationStatus="initial", impressions=500, reads=100, completedReads=80, likes=0)
+    source = book / "原始输入.json"
+    write_json(source, data)
+    cmd = (sys.executable, str(home / SCRIPTS.relative_to(ROOT) / "performance_feedback.py"),
+           "--story", str(story), "--input", str(source))
+    dry = json.loads(run(*cmd, "--dry-run").stdout)
+    assert dry["stage"] == "no-demonstrated-bottleneck" and not (book / "performance").exists()
+    first = json.loads(run(*cmd).stdout)
+    assert first["textSha256"] == hashlib.sha256("第一行\n第二行".encode()).hexdigest()
+    assert not (book / "project.json").exists()
+    assert json.loads(run(*cmd).stdout) == first
+    write_json(source, dict(data, comments=0, bookshelves=0))
+    assert json.loads(run(*cmd).stdout)["stage"] == "payoff-expression"
+    assert len(list((book / "performance").rglob("*.json"))) == 2
+    run(sys.executable, str(home / "portable.py"), "--pack")
+    dest = base / "写作 乙"
+    with ZipFile(next(home.glob("*.zip"))) as archive:
+        archive.extractall(dest)
+    moved = dest / "私人创作工作区"
+    check = (sys.executable, str(moved / "portable.py"), "--check")
+    run(*check)
+    copy = moved / book.relative_to(home)
+    assert (copy / story.name).read_bytes() == story.read_bytes()
+    assert not (copy / source.name).exists() and not (copy / "截图.png").exists()
+    assert read_json(copy / first["snapshot"])["data"] == data
+    assert (copy.parent / "创作经验.md").read_text(encoding="utf-8") == "偏好"
+    (copy / "复盘.md").write_text("已更新", encoding="utf-8")
+    run(*check)
+    (moved / "skill/longform-webnovel/SKILL.md").write_text("旧版", encoding="utf-8")
+    assert "SKILL.md" in run(*check, expect=1).stderr
+
+
 def test_opening_audit(base: Path) -> None:
     chapter = base / "opening-audit.md"
     chapter.write_text(
@@ -2055,6 +2132,8 @@ def main() -> None:
         test_story_overlap(base)
         test_reference_guard(base)
         test_performance_feedback(base)
+        test_skill_sync(base)
+        test_portable_story(base)
         test_opening_audit(base)
         test_prose_lint(base)
         test_review_gate(base)

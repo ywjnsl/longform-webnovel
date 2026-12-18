@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from datetime import date
 from pathlib import Path
@@ -81,7 +82,7 @@ def diagnose(data: dict, min_impressions: int, min_reads: int, click_rate: float
     elif finish_rate is not None and finish_rate < completion_rate:
         stage = "reading-retention"
         action = "先审前300字、第一次回报与试读节点，再定位读者流失段落。"
-    elif completed is not None and sum(data.get(field) or 0 for field in ("likes", "comments", "bookshelves")) == 0:
+    elif completed is not None and all(data.get(field) == 0 for field in ("likes", "comments", "bookshelves")):
         stage = "payoff-expression"
         action = "检查结局回报和情绪表达是否清楚，保留自然可表态的位置，不添加求互动文案。"
     else:
@@ -115,9 +116,35 @@ def render(data: dict, result: dict, thresholds: dict) -> str:
 """
 
 
+def save_story(story: Path, data: dict, result: dict, thresholds: dict, dry_run: bool) -> dict:
+    """Keep independent, portable observations alongside an unregistered manuscript."""
+    story = story.expanduser().resolve()
+    if story.suffix.lower() != '.txt' or not story.is_file():
+        raise SystemExit('--story requires an existing UTF-8 .txt manuscript')
+    text = story.read_text(encoding='utf-8-sig')
+    if not text.strip():
+        raise SystemExit('Empty manuscript')
+    digest = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    record = {'schemaVersion': 1, 'story': story.name, 'textSha256': digest,
+              'data': data, 'thresholds': thresholds, 'diagnosis': result}
+    # Keep revised figures for the same window without duplicating identical imports.
+    fingerprint = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()[:16]
+    window = f"{data['windowStart']}-to-{data['windowEnd']}"
+    relative = Path('performance') / (story.stem + '-复盘') / f'{window}-{fingerprint}.json'
+    target = story.parent / relative
+    if target.is_file():
+        if load_json(target) != record:
+            raise SystemExit('Conflicting observation at ' + str(target))
+    elif not dry_run:
+        write_json_atomic(target, record)
+    return {'ok': True, 'dryRun': dry_run, **result, 'snapshot': relative.as_posix(), 'textSha256': digest}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", required=True, type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--project", type=Path)
+    source.add_argument("--story", type=Path, help="Standalone UTF-8 story .txt, no project required")
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--min-impressions", type=int, default=100)
     parser.add_argument("--min-reads", type=int, default=30)
@@ -128,11 +155,6 @@ def main() -> int:
     if args.min_impressions <= 0 or args.min_reads <= 0 or not 0 <= args.click_rate <= 1 or not 0 <= args.completion_rate <= 1:
         raise SystemExit("Thresholds must be positive counts and rates between 0 and 1")
 
-    root = args.project.expanduser().resolve()
-    project_path = root / "project.json"
-    project = load_json(project_path)
-    if project.get("schemaVersion") != CURRENT_PROJECT_SCHEMA:
-        raise SystemExit("Project schema is not current; run migrate_project.py first")
     data = load_json(args.input.expanduser().resolve())
     errors = validate(data)
     if errors:
@@ -146,6 +168,15 @@ def main() -> int:
         "completionRate": args.completion_rate,
     }
     result = diagnose(data, args.min_impressions, args.min_reads, args.click_rate, args.completion_rate)
+    if args.story:
+        print(json.dumps(save_story(args.story, data, result, thresholds, args.dry_run), ensure_ascii=False, indent=2))
+        return 0
+
+    root = args.project.expanduser().resolve()
+    project_path = root / "project.json"
+    project = load_json(project_path)
+    if project.get("schemaVersion") != CURRENT_PROJECT_SCHEMA:
+        raise SystemExit("Project schema is not current; run migrate_project.py first")
     relative = Path("performance/snapshots") / f"{data['windowStart']}-to-{data['windowEnd']}.json"
     diagnosis_path = Path("performance/latest-diagnosis.md")
     now = utc_now()

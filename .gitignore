@@ -6,3 +6,7 @@ __pycache__/
 
 # leftover agent implementation plans
 docs/superpowers/
+
+# Private manuscripts, observations and local transfers
+/创作稿/
+/创作换机包*.zip
