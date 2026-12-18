@@ -1150,7 +1150,7 @@ def validate_cast_arcs(cast_doc: dict, committed: object, mode: str, errors: lis
 
 def validate_content_payoffs(
     beats: list, chapter_files: dict[int, Path], target: int, committed: int,
-    complete: bool, errors: list[str], warnings: list[str],
+    complete: bool, errors: list[str],
 ) -> None:
     milestones = short_story_payoffs(target)
     required = {key: level for key, _, _, level in milestones}
@@ -1183,7 +1183,7 @@ def validate_content_payoffs(
         positions[key] = offsets[chapter] + content_char_count(body[:body.index(snippet)])
 
     previous = -1
-    for key, ratio, _, _ in milestones:
+    for key, _, _, _ in milestones:
         if key not in positions:
             if complete:
                 errors.append(f"Completed short story needs a delivered {key} milestone")
@@ -1191,8 +1191,6 @@ def validate_content_payoffs(
         position = positions[key]
         if position <= previous:
             errors.append(f"Short-story {key} evidence is out of narrative order")
-        if abs(position / target - ratio) > 0.10:
-            warnings.append(f"Short-story {key} evidence at {position} chars; planned near {ratio:.0%} of {target}")
         previous = position
 
 
@@ -1623,7 +1621,10 @@ def main() -> int:
         for delta in deltas:
             if not is_concrete(delta):
                 errors.append(f"Delivered reward beat {chapter} has a non-concrete state delta: {delta!r}")
-        if level == "major" and not is_concrete(beat.get("cost")):
+        # A short story can fulfil its promise without inventing a new loss.
+        cost = beat.get("cost")
+        cost_optional = mode == "fanqie-short-story" and cost in (None, "")
+        if level == "major" and not cost_optional and not is_concrete(cost):
             errors.append(f"Delivered major reward beat {chapter} needs a concrete cost")
 
         source_ids = validate_string_list(beat.get("sourceThreadIds"), f"Delivered reward beat {chapter} sourceThreadIds", errors)
@@ -1667,7 +1668,7 @@ def main() -> int:
                     f"Chapter {chapter} is a side stream and does not count toward the spine cadence; set paysSpine only when it pays the through-line"
                 )
     elif content_anchors and isinstance(committed, int) and isinstance(target_total, int) and target_total >= 10000:
-        validate_content_payoffs(beats, chapter_files, target_total, committed, short_status == "complete", errors, warnings)
+        validate_content_payoffs(beats, chapter_files, target_total, committed, short_status == "complete", errors)
     elif mode == "fanqie-short-story" and isinstance(committed, int) and isinstance(planned_sections, int):
         anchors = short_story_anchors(
             planned_sections,

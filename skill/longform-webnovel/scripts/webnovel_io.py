@@ -195,11 +195,11 @@ def short_story_payoffs(target_chars: int) -> list[tuple[str, float, str, str]]:
     """Ordered manuscript milestones, independent of chapter storage."""
     payoffs = [
         ("preview", 0.25, "试读回报", "small"),
-        ("midpoint", 0.50, "中点反转", "small"),
+        ("midpoint", 0.50, "中段进展", "small"),
     ]
     if target_chars >= 15000:
         payoffs.append(("second-payoff", 0.65, "中段再兑现", "small"))
-    payoffs.append(("climax", 0.80, "连爆", "major"))
+    payoffs.append(("climax", 0.80, "主回报", "major"))
     return payoffs
 
 
@@ -207,22 +207,14 @@ def short_story_anchors(total_sections: int, target_total_chars: int | None = No
     """Map short-story word-ratio turns onto a finite section count.
 
     Section numbers are storage slots for projects that still commit by chapter.
-    Writing follows the ratios in length-modes.md. A target of at least 15000
-    adds one more payoff between the midpoint and the final burst.
+    Use the same roles as content mode, preserving the old section mapping.
     """
+    target = target_total_chars if isinstance(target_total_chars, int) else 0
     markers = [
-        (0.10, "开局：冲突已经发生，会失去的东西能指出来", None),
-        (0.25, "试读回报：一次小兑现，改变对方下一步，动作不同于终局连爆", "small"),
-        (0.50, "中点反转：局面换一层含义，情绪压到一处最低", "small"),
+        (0.10, "开局：眼前的事为什么值得听", None),
+        *((ratio, role, reward) for _, ratio, role, reward in short_story_payoffs(target)),
+        (1.00, "结局收束：交代许诺的结果，给人物留余味", "major"),
     ]
-    if isinstance(target_total_chars, int) and not isinstance(target_total_chars, bool) and target_total_chars >= 15000:
-        markers.append((0.65, "中段再兑现：另一类回报，终局底牌仍在", "small"))
-    markers.extend(
-        (
-            (0.80, "连爆：绝境、亲手做完、对方失败、结果当场看得见", "major"),
-            (1.00, "结局收束：人、关系和失去的东西写清楚，停在人身上", "major"),
-        )
-    )
     anchors: dict[int, dict] = {}
     for ratio, role, reward in markers:
         section = max(1, min(total_sections, math.ceil(total_sections * ratio)))

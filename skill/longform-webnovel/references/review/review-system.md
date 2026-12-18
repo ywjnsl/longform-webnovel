@@ -16,7 +16,7 @@
 
 在同一会话完成时，明确称为“同会话多视角复核”：依次检查自然度、因果与结构、阅读体验。角色切换不会清除已知信息，不能声称实现上下文隔离或独立投票。审稿方式记入现有 session 或过程记录，不新增必填 JSON 字段。读者视角只报告体验，编辑负责诊断与修改建议。
 
-- 编辑检查：读者承诺、因果、结构、人物、声音、连续性、行文执行。番茄短故事的 `character` 还要覆盖人设漂移、无代价胜利、情绪硬喊、新人难认；细则见 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md)。
+- 编辑检查：读者承诺、因果、结构、人物、声音、连续性、行文执行。番茄短故事的 `character` 还要覆盖人设漂移、无来由的胜利、情绪硬喊、新人难认；细则见 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md)。
 - 自然度审稿：回声重复、副词过密、工整修辞、机械节拍、解释过满、纠正式骨架、对白播设定、人物同声、因果过度装配、通用反应和主题封口。
 - 读者模拟：以具体目标读者 persona 记录逐点反应、继续阅读意愿、好奇与卡顿位置。作者看不出章节问题时，冷读者至少能回答：他叫什么、他想干什么、他正在做什么；答不上来记入入口或本章目标问题。细则见 [fanqie-revision.md](../fanqie/fanqie-revision.md)。
 - 三者可以意见不同。保留分歧，不用平均分消解它。
@@ -51,9 +51,15 @@ python3 <skill-dir>/scripts/prose_lint.py <章节文件> \
 
 长篇或短中篇已有下一片尾稿时，本片修改还需核对接续影响。本片正式提交后、下一片续写前，按 [operations.md](../workflow/operations.md) 检查保存点；前章与工作尾稿版本不一致时，先读相关改动、最终结尾和尾稿原段，只修受影响的接续，再记录核对。该步骤不重切已审稿章节，也不把尾稿提前并入本章审稿或正史。
 
-番茄短故事开篇在第 2 步后另运行 `opening_audit.py --window 200`。目标读者先只看脚本截出的前 200 字，复述谁和谁对着、会失去什么，并指出前三行有没有看点、哪句想滑走；再读到约 400 字，确认主角已经选择或拒绝。编辑核对这两段，以及开篇花活是否进入主线。前 200 字还没有冲突、风险只有抽象情绪、约 400 字仍无主动选择，或下一问无法由后文回答时，至少记为 `high` 入口问题并阻断提交，修订后重新生成窗口。长篇仍用 `--window 300`。脚本指标本身不形成通过或阻断结论。细则见 [fanqie-new-book.md](../fanqie/fanqie-new-book.md)。
+番茄短故事开篇在第 2 步后另运行 `opening_audit.py --window 200`。先只读前 200 字，看能否说出谁遇到了什么、为什么还想听。再读到约 400 字，看看主角怎样回应、读者在等什么。读者已经被回忆里的偏心、关系里的反常或讲述者的口气带进当下，就不用为凑行数补发难、损失和拒绝。若读完开场仍不知所云、标题承诺迟迟没进入故事或已明显想弃读，引用导致问题的原句，按实际严重度处理。修改后重新截取。长篇仍用 `--window 300`。见 [新书开篇](../fanqie/fanqie-new-book.md)。
 
-番茄短故事的写节审稿与最后一节全文终审，按 [篇幅模式](../workflow/length-modes.md) 与 [短故事写法](../writing/short-story-craft.md) 核对已到与已过的结构锚点；不把尚未写到的回报当成缺失。读者视角按[短故事写法](../writing/short-story-craft.md) 做三处冷读：第一次觉得值了、第一次想跳读、高潮后谁不能照旧。引用实际读到的结果，不卡就不强填，未读到记“未到”，不拿大纲当正文。编辑回到原文核对试读小兑现是否区别于终局、反转后旧路是否变了、终局因果是否成立、人物及关系是否落地；目标不少于 15000 字须核对另一次兑现。到点却只有揭露或喊话、重复拉扯已造成弃读、或主承诺未交付，引用正文和读者代价，按现有 `promise`、`structure` 或 `padding` 等维度记录；结构问题成立时标记 `needs-revision`，不因字数窗口、对白比例、没写公开改口或没用某种道具判阻断。规则反噬型另验先前建立的利益依赖有没有产生可见后果。人物选择、情绪表达、对白区分与胜利代价按 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md)，机械扩写和收口按 [fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md)。第一节与长篇前三章另按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 检查设定微创新、首屏看点和无效开篇花活。写章还要按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 检查战力/金钱/规则前后一致、时空不瞬移、不为爽点降智。最后一节终审：核对单一主承诺是否兑现、主要线索是否闭合、关键铺垫是否回收、配角选择是否产生后果、结局是否同时具备因果必然性与初读意外感；结尾既不能在矛盾解决后继续替读者概括主题，也不能把最后一场已起手的动作切成半句。对于后文保留未知或纠正主角判断的事实，从揭示点回查首次陈述：前文只能确认当时可知的路径和结果，不能由叙述者提前给出与后文疑点冲突的确定答案。这里的外部读者视角不是把正文改成第三人称，而是暂时放下作者身份，按普通读者顺序通读全文。开放结尾只允许保留作者已确认的余韵，不能遗漏已经写过的冲突在连爆里的处理；去除总结句也不能牺牲结局因果。
+番茄短故事的写节审稿与全文终审按 [篇幅模式](../workflow/length-modes.md) 核对已经写到的内容。局部稿未到的结果不判缺失。
+
+- **读者先读正文。** 按 [短故事写法](../writing/short-story-craft.md) 找第一次觉得值了、第一次想跳读、读完还记得什么。沿用 `moments`，能指出舍不得删的口气、闲笔或人物反应就引用，找不到不用凑。比较删改时把下一段一起读，若只快了一点，却把讲述者换成谁都行，就保留原句或只剪重复部分。
+- **编辑再查因果。** 试读回报是否独立，中段是否带来新的感受、理解或处境，主回报能否追溯到前文？目标不少于 15000 字还要核对另一次回报。反击要查实际得失，释疑要查线索，关系故事要查两人的选择。人物非最优的决定能从当时的处境和心思读懂就成立。只重复喊话、无效拉扯已拖住阅读或主承诺未兑现，用原文和阅读代价记录 `promise`、`structure` 或 `padding`。结构问题成立时标 `needs-revision`。没有低谷、没有人落败、没有突然反转或偏离参考字数，都不能单独判失败。
+- **最后一节通读全篇。** 答应的结果和主要线索有没有交代，关键选择的后果是否站得住？人物可以没释怀，叙述者可以仍然偏心。要分清当事人的误解和正文中的事实矛盾。对于后文纠正的判断，回查前文是否把它越权写成了客观定论。开放结尾按作者确认的边界执行，不能用余味代替尚未完成的关键行动。外部读者视角指放下作者意图顺读，遵守上文的审稿方式与证据边界。
+
+人物和口气见 [人物刻画](../fanqie/fanqie-character-craft.md)，机械扩写与收口见 [签约质量](../fanqie/fanqie-signing-quality.md)。第一节与长篇前三章另按 [新书开篇](../fanqie/fanqie-new-book.md) 检查设定辨识度和首屏看点。写章按 [一致性](../fanqie/fanqie-consistency.md) 检查战力、金钱、时空和规则，不为爽点降智。
 
 若采用规则反噬型现实爽文，编辑还要核对让步、反咬、合法退出和依赖链是否逐步出现；对方的最终损失必须由其先前享受的资源、客户、租户、信誉或便利传导而来，不能只靠作者宣判或凭空降罚。
 
@@ -160,7 +166,7 @@ python3 <skill-dir>/scripts/prose_lint.py <章节文件> \
 - 自然度处理：`not-needed`、`revised`、`author-approved`。`revised` 必须记录与最终哈希不同的 `beforeTextSha256` 和非空 `changedCategories`；`author-approved` 必须关联已确认的 `naturalness-exception` 决策，该决策的 `chapter` 和 `reviewedTextSha256` 必须与本次最终正文一致。
 - 编辑状态：`pass`、`pass-with-notes`、`blocked`。
 - 优先级：`high`、`medium`、`low`。
-- 编辑维度：`promise`、`causality`、`structure`、`character`、`voice`、`continuity`、`line`、`originality`、`padding`、`ending`。`character` 在番茄短故事中至少覆盖：选择能否从角色卡解释、重要胜利有无真实代价、情绪表达是否可信且符合声音、对白能否辨认说话人。`continuity` 至少覆盖战力/金钱/规则是否对上法则库、时间地点是否接上时间线、有没有为爽点降智；细则见 [fanqie-consistency.md](../fanqie/fanqie-consistency.md)。
+- 编辑维度：`promise`、`causality`、`structure`、`character`、`voice`、`continuity`、`line`、`originality`、`padding`、`ending`。`character` 在番茄短故事中至少覆盖：选择能否从角色卡解释、重要结果是否有铺垫、约定的代价是否兑现、情绪表达是否可信且符合声音、对白能否辨认说话人。`continuity` 至少覆盖战力/金钱/规则是否对上法则库、时间地点是否接上时间线、有没有为爽点降智；细则见 [fanqie-consistency.md](../fanqie/fanqie-consistency.md)。
 - 读者状态：`engaged`、`mixed`、`drop-risk`；完成意愿：`continue`、`uncertain`、`stop`。
 - 体验通道：`transportation`、`aesthetic`、`social`、`curiosity`、`flow`；倾向：`positive`、`negative`、`mixed`。
 - 处理结果：`accepted`、`revised`、`author-approved`。最后一种还需 `decisionId`。

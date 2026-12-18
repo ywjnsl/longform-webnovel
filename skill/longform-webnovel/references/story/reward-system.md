@@ -56,8 +56,8 @@
 - `rewardType` 使用 `power`、`status`、`relationship`、`truth`、`resource`、`revenge`、`emotional`、`escape`、`achievement`、`other`；未完成计划可暂用 `unassigned`。
 - `setupChapters` 只列当前章之前真正承担铺垫功能的章节。
 - `evidence` 在兑现后保存正文中 6–120 字的原文片段；校验器会确认片段确实存在于对应章节。
-- `cost` 说明回报带来的代价、新责任或新约束。`major` 必须有具体代价。
-- `stateDeltas` 写结果，不写感受；`small` 至少一项，`major` 至少两项。
+- `cost` 说明回报带来的代价、新责任或新约束。长篇与短中篇的 `major` 必须有具体代价。短故事有实际代价时如实记录，没有就留空，不额外安排损失。
+- `stateDeltas` 写具体结果，短故事也可记正文证实的认知或关系变化，不用空泛感受充数；`small` 至少一项，`major` 至少两项。
 - `sourceThreadIds` 关联被推进、兑现或转化的剧情线。大爽点通常至少关联一条。
 - `conflictType` 与 `solutionType` 使用稳定、简短的描述，用于检测重复模式。
 
@@ -67,9 +67,9 @@
 
 兑现后必须从最终正文提取证据，再把状态改成 `delivered`。不得先把账本写成已兑现，再去凑正文。
 
-新建短故事默认使用 `shortStory.anchorMode = "content"`。`plan_cadence.py --json` 显示全文目标字数上的预计位置。实际兑现后，在既有 beat 上填 `milestone`，依次使用 `preview`（约 25%）、`midpoint`（约 50%）、`climax`（约 80%）。目标不少于 15000 字时，在中点与连爆之间增加 `second-payoff`（约 65%）。连爆用 `major`，其他节点至少为 `small`。收束由全文终审检查，可单独成节。
+新建短故事默认使用 `shortStory.anchorMode = "content"`。`plan_cadence.py --json` 中 `timing: "reference-only"` 表示 `targetChars` 只供回读定位。写后在已有 beat 上按正文顺序填写 `milestone`，依次为 `preview`（试读回报）、`midpoint`（中段进展）、`climax`（主回报）。目标不少于 15000 字时，在中段与主回报之间增加 `second-payoff`。`climax` 用 `major`，其余至少 `small`。`midpoint` 可记录读者第一次看懂某个细节、关系加深或事实翻转，不要求低谷。主回报可以落在最后一句，收束由全文终审检查。
 
-同一份正文文件可以有多条 beat。`chapter` 指向证据所在文件，`evidence[0]` 选在该文件正文中能唯一定位的逐字短引。校验器用前文累计有效字数和引文位置检查顺序，完结时检查节点是否齐全。位置偏离参考比例超过十个百分点时提示编辑复核。没有 `anchorMode` 的旧项目及显式指定 `--sections N` 的项目继续按 `plannedSections` 映射和验收。
+同一份正文文件可以有多条 beat。`chapter` 指向证据所在文件，`evidence[0]` 选在该文件正文中能唯一定位的逐字短引。校验器用前文累计有效字数和引文位置检查顺序，完结时检查节点是否齐全。不按偏离参考比例发出警告。没有 `anchorMode` 的旧项目及显式指定 `--sections N` 的项目继续按 `plannedSections` 映射和验收。
 
 ## 收益、支配与持续负担
 

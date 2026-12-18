@@ -76,12 +76,13 @@ def main() -> int:
             for key, ratio, role, level in short_story_payoffs(short_target)
         ]
         if args.as_json:
-            print(json.dumps({"mode": mode, "targetTotalChars": short_target, "milestones": milestones,
+            print(json.dumps({"mode": mode, "targetTotalChars": short_target, "milestones": milestones, "timing": "reference-only",
                               "chapters": [], "added": 0, "backup": None}, ensure_ascii=False, indent=2))
         else:
+            print("短故事回读参考（字数仅供定位，按正文实际发生处记证据）：")
             for item in milestones:
                 print(f"约 {item['targetChars']} 字：{item['role']}（{item['milestone']}）")
-            print("在实际发生处记录正文证据。连爆之后写完人和关系的收束。")
+            print("中段可以逐渐加深，主回报可以落在最后一句。")
         return 0
     default_count = 15 if mode == "serial" else short_settings.get("plannedSections", 5)
     count = args.count if args.count is not None else default_count

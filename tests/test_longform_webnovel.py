@@ -468,13 +468,17 @@ def test_content_based_short_story(base: Path) -> None:
     # The same complete manuscript can be stored as one or several files.
     excerpt = ["她当众拿回了旧车钥匙。", "账簿上的名字被换掉了。", "她亲手合上了最后一道门。"]
     body = "甲" * 2500 + excerpt[0] + "乙" * 2490 + excerpt[1] + "丙" * 2990 + excerpt[2] + "丁" * 2010
-    for sections in ([body], [body[:6000], body[6000:9000], body[9000:]]):
-        project = base / f"content-story-{len(sections)}"
+    late = "甲" * 1800 + excerpt[0] + "乙" * 5400 + excerpt[1] + "丙" * 2800 + excerpt[2]
+    variants = {"single": [body], "split": [body[:6000], body[6000:9000], body[9000:]], "late": [late]}
+    for name, sections in variants.items():
+        project = base / f"content-story-{name}"
         stage = base / "content-stage"
         initialize(project, "章数由正文决定", mode="fanqie-short-story")
         index = read_json(project / "project.json")
         assert index["shortStory"]["anchorMode"] == "content" and "plannedSections" not in index["shortStory"]
         plan = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--write", "--json").stdout)
+        assert plan["timing"] == "reference-only"
+        assert [item["milestone"] for item in plan["milestones"]] == ["preview", "midpoint", "climax"]
         assert [item["targetChars"] for item in plan["milestones"]] == [2500, 5000, 8000]
         assert plan["added"] == 0 and not read_json(project / "state/rewards.json")["beats"]
         # Fulfil the contract and create the final evidence on the actual prose.
@@ -487,6 +491,8 @@ def test_content_based_short_story(base: Path) -> None:
             for item, quote in zip(plan["milestones"], excerpt):
                 if quote in part:
                     beat = make_beat(chapter, item["level"], item["milestone"], "追回证据", evidence=quote)
+                    if name == "late" and item["milestone"] == "climax":
+                        beat["cost"] = ""
                     ledger["beats"].append({**beat, "milestone": item["milestone"]})
             write_json(stage / "state/rewards.json", ledger)
             path = next((stage / "chapters").iterdir())
@@ -502,13 +508,19 @@ def test_content_based_short_story(base: Path) -> None:
                     "editorStatus": "pass", "readerStatus": "engaged", "completionIntent": "complete",
                     "checks": {key: "pass" for key in ("promise", "causality", "continuity", "setupPayoff",
                               "characterConsequences", "titleResonance", "endingBoundary")},
-                    "resolution": "终局后只写人物归宿，本段没有新的重大兑现。",
+                    "resolution": "最后一句完成主回报。" if name == "late" else "终局后只写人物归宿，本段没有新的重大兑现。",
                 })
                 missing = dict(ledger, beats=ledger["beats"][:-1])
                 write_json(stage / "state/rewards.json", missing)
                 assert "delivered climax" in commit(project, stage, expect=1)["error"]
+                if name == "late":
+                    preview, middle, end = ledger["beats"]
+                    swapped = [dict(preview, evidence=middle["evidence"]), dict(middle, evidence=preview["evidence"]), end]
+                    write_json(stage / "state/rewards.json", dict(ledger, beats=swapped))
+                    assert "out of narrative order" in commit(project, stage, expect=1)["error"]
                 write_json(stage / "state/rewards.json", ledger)
-            assert commit(project, stage)["ok"]
+            report = commit(project, stage)
+            assert report["ok"] and not any("planned near" in w for w in report["warnings"])
         # The longer contract requires a separate payoff before the climax.
         candidate["shortStory"]["targetTotalChars"] = 15000
         write_json(project / "project.json", candidate)
@@ -1767,6 +1779,8 @@ def test_commit_validation_and_restore(base: Path) -> None:
     prepare_stage(project, stage, 4)
     commit(project, stage)
     five = make_beat(5, "major", "institutional-block", "rule-reversal")
+    prepare_stage(project, stage, 5, dict(five, cost=""))
+    assert "concrete cost" in commit(project, stage, expect=1)["error"]
     prepare_stage(project, stage, 5, five)
     commit(project, stage)
 
