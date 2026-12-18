@@ -596,6 +596,36 @@ def validate_naturalness_reviews(
             errors.append(f"Chapter {chapter} has an unresolved high-priority naturalness finding")
 
 
+# Only these built-in findings mix computed locators with literal quotes.
+SERIAL_METRIC_CODES = frozenset({
+    "equal-length-paragraph-blocks", "staccato-sentence-clipping",
+    "metronome-without-release", "over-smoothed-sentence-flow", "summary-narration-flatten",
+})
+
+
+def serial_review_reused(review: dict) -> bool:
+    """Detect a single note used as all responses AND both editorial dispositions."""
+    fields = [review.get(key) for key in ("naturalness", "reader", "editor", "resolution")]
+    if not all(isinstance(value, dict) for value in fields):
+        return False
+    natural, reader, editor, resolution = fields
+    note = natural.get("diagnosis")
+    moments = reader.get("moments")
+    return (
+        isinstance(note, str) and bool(note.strip())
+        and editor.get("strengths") == [note] and resolution.get("notes") == note
+        and isinstance(moments, list) and bool(moments)
+        and all(isinstance(item, dict) and item.get("reaction") == note for item in moments)
+    )
+
+
+def serial_metrics(text: str) -> dict[str, dict]:
+    # Recompute from prose, never from the metrics claimed in the report.
+    from prose_lint import analyze
+    return {item["code"]: item for item in analyze(text, [])["findings"]
+            if item["code"] in SERIAL_METRIC_CODES}
+
+
 def validate_chapter_reviews(
     root: Path,
     project: dict,
@@ -649,6 +679,8 @@ def validate_chapter_reviews(
         errors,
         warnings,
     )
+    serial = story_mode(project) == "serial"
+    reused, relocated = [], []
     for chapter in range(enforce_from, committed + 1):
         chapter_path = chapter_files.get(chapter)
         if chapter_path is None:
@@ -673,6 +705,7 @@ def validate_chapter_reviews(
                     errors.append(f"Chapter {chapter} lint must use the editorial-risk, non-authorship claim")
                 if lint.get("status") not in {"pass", "review"}:
                     errors.append(f"Chapter {chapter} lint status must be pass or review")
+                metrics = None
                 findings = lint.get("findings")
                 if not isinstance(findings, list):
                     errors.append(f"Chapter {chapter} lint findings must be an array")
@@ -687,6 +720,17 @@ def validate_chapter_reviews(
                         if not isinstance(finding.get("count"), int) or isinstance(finding.get("count"), bool) or finding["count"] < 0:
                             errors.append(f"{label} count must be a non-negative integer")
                         evidence = validate_string_list(finding.get("evidence"), f"{label} evidence", errors)
+                        code = finding.get("code")
+                        if serial and isinstance(code, str) and code in SERIAL_METRIC_CODES:
+                            if "metricLocations" in finding:
+                                relocated.append(chapter)
+                            if any(item not in chapter_text for item in evidence):
+                                if metrics is None:
+                                    metrics = serial_metrics(chapter_text)
+                                expected = metrics.get(code)
+                                if (expected and expected["evidence"] == evidence
+                                        and expected["count"] == finding.get("count")):
+                                    evidence = []  # Complete mixed evidence verified above.
                         for snippet in evidence:
                             validate_evidence_snippet(snippet, f"{label} evidence", chapter_text, errors)
                         if not is_concrete(finding.get("message")):
@@ -705,6 +749,8 @@ def validate_chapter_reviews(
         if review.get("reviewedTextSha256") != digest:
             errors.append(f"Chapter {chapter} review hash does not match chapter text")
 
+        if serial and serial_review_reused(review):
+            reused.append(chapter)
         editor = review.get("editor")
         unresolved_high = False
         if gate.get("editorRequired"):
@@ -789,6 +835,15 @@ def validate_chapter_reviews(
             errors.append(f"Chapter {chapter} has an unresolved high-priority editor finding")
         if reader_blocks and not exception_approved:
             errors.append(f"Chapter {chapter} reader simulation reports drop-risk or stop intent")
+
+    for chapters, reason in (
+        (reused, "one note reused for naturalness, reader, strengths and resolution"),
+        (relocated, "metricLocations present, check original lint evidence before reuse"),
+    ):
+        if chapters:
+            unique = sorted(set(chapters))
+            sample = ", ".join(map(str, unique[:5]))
+            warnings.append(f"Serial review: {reason} ({len(unique)} chapters, starting at {sample})")
 
 
 def chapter_bundle_digest(chapter_files: dict[int, Path], committed: int) -> str:

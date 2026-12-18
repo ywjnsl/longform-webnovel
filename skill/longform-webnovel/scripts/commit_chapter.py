@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 from webnovel_io import CHAPTER_TXT_RE, backup_files, copy_file_atomic, finite_story_settings, load_json, restore_backup, story_mode, utc_now, write_json_atomic
-from validate_project import validate_chapter_reviews
+from validate_project import serial_review_reused, validate_chapter_reviews
 
 
 ALLOWED_TOP_LEVEL = {"project.json", "canon", "planning", "state", "chapters", "reviews", "sessions", "cast", "contracts", "intents"}
@@ -278,6 +278,16 @@ def main() -> int:
             validate_revision_dependencies(root, shadow, staged)
         chapter = chapters[-1]
         validation = run_validation(shadow)
+        # Existing projects remain readable. Return only newly supplied reports for rereading.
+        if story_mode(load_json(shadow / "project.json")) == "serial":
+            for number in chapters:
+                report = load_json(shadow / "reviews" / f"第{number:04d}章-review.json")
+                if serial_review_reused(report):
+                    raise ValueError(
+                        f"Chapter {number}: one note reused for all reader reactions, naturalness, "
+                        "strengths and resolution. Reread the prose before consulting the plan. "
+                        "Record the actual response. Agreement is fine."
+                    )
         if args.dry_run:
             print(json.dumps({"ok": True, "dryRun": True, "chapter": chapter, "validation": validation}, ensure_ascii=False, indent=2))
             return 0

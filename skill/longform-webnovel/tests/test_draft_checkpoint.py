@@ -38,7 +38,8 @@ class DraftCheckpointTests(unittest.TestCase):
 
     def commit_first(self, body="他把灯递过去。"):
         path = self.root / "chapters/第0001章-门口.txt"
-        path.write_text('# 第一章 门口\n\n' + body + '\n')
+        # body may already contain CRLF. Avoid converting it to CRCRLF on Windows.
+        path.write_bytes(('# 第一章 门口\n\n' + body + '\n').encode('utf-8'))
         self.set_chapter(1)
         return path
 

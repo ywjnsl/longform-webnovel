@@ -2115,6 +2115,28 @@ def test_merge_manuscript_only_for_completed_short_story(base: Path) -> None:
     assert not any(line.startswith("# ") for line in text.splitlines())
 
 
+def test_serial_reader_reuse(base: Path) -> None:
+    project, stage = base / "reuse", base / "reuse-stage"
+    initialize(project, "校对试读")
+    prepare_stage(project, stage, 1)
+    path = stage / "reviews/第0001章-review.json"
+    review = read_json(path)
+    original = review["reader"]["moments"][0]["reaction"]
+    note = review["naturalness"]["diagnosis"]
+    review["editor"]["strengths"] = [note]
+    review["reader"]["moments"][0]["reaction"] = note
+    review["resolution"]["notes"] = note
+    write_json(path, review)
+    for preview in (True, False):
+        rejected = commit(project, stage, dry_run=preview, expect=1)
+        assert "one note reused" in rejected["error"]
+        assert read_json(project / "project.json")["lastCommittedChapter"] == 0
+        assert not list((project / "chapters").glob("*.txt"))
+    review["reader"]["moments"][0]["reaction"] = original
+    write_json(path, review)
+    assert commit(project, stage)["ok"]
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="longform-webnovel-v2-") as temporary:
         base = Path(temporary)
@@ -2137,6 +2159,7 @@ def main() -> None:
         test_opening_audit(base)
         test_prose_lint(base)
         test_review_gate(base)
+        test_serial_reader_reuse(base)
         test_migration(base)
         test_cast_arcs(base)
         test_commit_validation_and_restore(base)
