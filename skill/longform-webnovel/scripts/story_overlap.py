@@ -92,19 +92,47 @@ def risk(score: float, recurring_count: int = 0) -> str:
     return "low"
 
 
+def index_comparisons(path: Path, candidate_grams: set[str]) -> list[dict]:
+    """Return optional private short-story hints only; never alter project risk."""
+    hints = []
+    with path.open(encoding="utf-8-sig") as stream:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{number}: invalid JSON") from exc
+            if not isinstance(item, dict) or not all(
+                isinstance(item.get(k), str) and item[k].strip() for k in ("title", "status", "premise")
+            ):
+                raise ValueError(f"{path}:{number}: expected title, status and premise strings")
+            if item["status"] in ("declined", "idea"):
+                continue
+            if item["status"] not in ("confirmed", "drafted", "used"):
+                raise ValueError(f"{path}:{number}: unknown short-story status")
+            score, examples = compare(candidate_grams, grams(item["premise"]))
+            hints.append({"line": number, "title": item["title"], "status": item["status"],
+                          "score": score, "sharedSignals": examples})
+    return sorted(hints, key=lambda row: row["score"], reverse=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", required=True, type=Path, help="Candidate Markdown file or project directory")
-    parser.add_argument("--library", required=True, type=Path, help="Directory containing historical projects")
+    parser.add_argument("--library", type=Path, help="Directory containing historical projects")
+    parser.add_argument("--short-index", type=Path, help="Optional read-only private short-story JSONL index")
     args = parser.parse_args()
+    if args.library is None and args.short_index is None:
+        parser.error("provide --library or --short-index")
 
     candidate = args.candidate.expanduser().resolve()
-    library = args.library.expanduser().resolve()
+    library = args.library.expanduser().resolve() if args.library else None
     candidate_text = load_text(candidate)
     candidate_grams = grams(candidate_text)
     candidate_recurring = recurring_grams(candidate_text)
     rows = []
-    for project_file in sorted(library.rglob("project.json")):
+    for project_file in (sorted(library.rglob("project.json")) if library else []):
         relative_parts = project_file.relative_to(library).parts
         if any(part.startswith(".") for part in relative_parts):
             continue
@@ -130,12 +158,15 @@ def main() -> int:
     output = {
         "ok": highest != "high",
         "candidate": str(candidate),
-        "library": str(library),
+        "library": str(library) if library else None,
         "comparedProjectCount": len(rows),
         "highestRisk": highest,
         "comparisons": rows,
         "note": "Scores are editorial similarity signals, not plagiarism or platform-penalty determinations.",
     }
+    if args.short_index:
+        output["shortStoryHints"] = index_comparisons(args.short_index.expanduser(), candidate_grams)
+        output["note"] += " Index hints do not affect project risk or exit code. Review premises, not scores alone."
     print(json.dumps(output, ensure_ascii=False, indent=2))
     return 1 if highest == "high" else 0
 
