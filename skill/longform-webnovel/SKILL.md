@@ -15,7 +15,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 任务已明确授权的选择直接沿用，不因切换流程重复询问。具体写法优先服从作者确认的声音、叙述权限和当前场景；参考中的方法不自动成为全书禁令。
 
-长篇审读或复盘先留[正文初读](references/review/review-system.md#长篇初读)，其余准备放在初读后。策划、写作、修订和复盘需读随工具分发的[共享创作经验](references/writing/shared-experience.md)，只取与本次作品相符的选择。若工作区有 `创作稿/创作经验.md`，再核对作者的私有偏好。接续已有作品时按需读该作品的 `复盘.md` 与对应版本的记录。没有私人资料也能开始新作，不假设读过其他电脑的聊天。复盘按[发布后反馈](references/publishing/performance-feedback.md)分开保存私人事实与可共享的经验。
+审读或复盘（包括只有正文的稿件）先[顺读，再回查](references/review/story-read.md)，其余准备放在阅读记录之后。长篇沿用[正文初读](references/review/review-system.md#长篇初读)。策划、写作、修订和复盘需读随工具分发的[共享创作经验](references/writing/shared-experience.md)，只取与本次作品相符的选择。若工作区有 `创作稿/创作经验.md`，再核对作者的私有偏好。接续已有作品时按需读该作品的 `复盘.md` 与对应版本的记录。没有私人资料也能开始新作，不假设读过其他电脑的聊天。复盘按[发布后反馈](references/publishing/performance-feedback.md)分开保存私人事实与可共享的经验。
 
 ## 写作底线
 
@@ -38,7 +38,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 | --- | --- | --- |
 | 筹备 | 对齐项目状态、当前事件与角色；按任务选下面的参考；写明接续点及事件完成条件 | 把抽象机制转成当前事实、人物诉求与具体限制；沿用现有合同和四句前卡，不增加必填卡片 |
 | 正文 | **先读 [writer-context.md](references/writing/writer-context.md)**，再读其中要求的相关正文和声音依据 | 写手使用当前事件需要的材料；不接收整份教程、评分表或长篇修订记录，不把意图JSON逐句翻译成台词 |
-| 编辑与提交 | 先读 [chapter-polisher.md](references/review/chapter-polisher.md)，再读 [prose-naturalization.md](references/writing/prose-naturalization.md)、[webnovel-naturalness-review.md](references/review/webnovel-naturalness-review.md)、[review-system.md](references/review/review-system.md)；按 [task-workflows.md](references/workflow/task-workflows.md) 提交 | 必须检查新写或修改的正文；只因具体问题改文，保留有效原段，再从最终正文更新正史 |
+| 编辑与提交 | 先留本轮正文的阅读反应，再读 [chapter-polisher.md](references/review/chapter-polisher.md)，再读 [prose-naturalization.md](references/writing/prose-naturalization.md)、[webnovel-naturalness-review.md](references/review/webnovel-naturalness-review.md)、[review-system.md](references/review/review-system.md)；按 [task-workflows.md](references/workflow/task-workflows.md) 提交 | 必须检查新写或修改的正文；只因具体问题改文，保留有效原段，再从最终正文更新正史 |
 
 这些是工作阶段，不要求增加代理或更换模型。有独立写作上下文时只传递精简材料；同一会话无法清除已读规则时，避免重复加载，转入正文后以短指南和已确认事实为当前依据。精简上下文不能删掉关键限制、未决冲突或角色必须知道的前因。
 
@@ -74,7 +74,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 自然化只修有原文证据和读者代价的问题。保留必要心理、背景与叙述口气；允许原稿检查通过。语言改写记录前后字数，低于改前90%时复核有效内容是否损失；比例不决定采用或恢复，误删才从原稿恢复。朱雀逐段标红时冻结未标红段；作者确认当前版本后停止自然化循环。
 
-`serial` 先读本轮正文留反应，再查编辑材料。正式入库的新写或修改正文须执行 `repetition_audit.py`、语言扫描、自然度审稿、编辑与读者模拟；正式报告绑定最终正文哈希。试写和修改候选按轻流程检查，采用入库时再完成全套门禁，不能把候选称为已提交稿。局部修改只给修订者相关原段、必要前后文、具体问题和范围，最多一次自动定向修订后重审，仍有阻断则报告。按task-workflows执行staging与 `commit_chapter.py`，不绕过正史、备份和提交校验。
+先按[顺读与回查](references/review/story-read.md)分开记录读者感受与编辑判断，正文变过就重读。正式入库的新写或修改正文须执行 `repetition_audit.py`、语言扫描、自然度审稿、编辑与读者模拟；正式报告绑定最终正文哈希。试写和修改候选按轻流程检查，采用入库时再完成全套门禁，不能把候选称为已提交稿。局部修改只给修订者相关原段、必要前后文、具体问题和范围，最多一次自动定向修订后重审，仍有阻断则报告。按task-workflows执行staging与 `commit_chapter.py`，不绕过正史、备份和提交校验。
 
 面向作者以正文为主，简报篇幅、必要的实际变化和未解决事项。没有发生的成长、收益或情绪转折无需逐项报告；校验问题区分阻断与警告，不展示内部长清单。
 

@@ -12,7 +12,16 @@
 
 写法参考按具体问题选用。规则交涉的条件、原件和收尾诊断不用于强制所有场景；直接情绪、心理、抒情和评论型旁白按作品声音判断。同会话切换审稿视角属于多视角复核，不能宣称实现独立上下文或真实读者验证。
 
-长篇审读先读正文再看计划。可在仓库根目录用 `python skill/longform-webnovel/scripts/serial_read.py <项目> --through 1 --limit 300` 只读首段。按[长篇初读](skill/longform-webnovel/references/review/review-system.md#长篇初读)回查过去场面，保留真实分歧。原有长篇报告只提示复用风险，随新正文提交的多栏同文报告会被退回。其他模式沿用原流程。
+各篇幅审读都先读正文再看计划。长篇项目保留原有读法。可在仓库根目录用 `python skill/longform-webnovel/scripts/serial_read.py <项目> --through 1 --limit 300` 只读首段。按[长篇初读](skill/longform-webnovel/references/review/review-system.md#长篇初读)回查过去场面，保留真实分歧。原有长篇报告只提示复用风险，随新正文提交的多栏同文报告会被退回。
+
+只有一份稿件也能审读，不用重建项目。按[顺读与回查](skill/longform-webnovel/references/review/story-read.md)记录阅读反应，再对照前后文核查人物动机、知情范围、时间、资源去向和结局。以下命令只读 UTF-8 纯文本，不分析剧情，不会自动判定漏洞。行列从 1 开始，空行计入行号；定位时缺任一原句返回 1。
+
+```bash
+python skill/longform-webnovel/scripts/manuscript_read.py 稿件.txt --through 60
+python skill/longform-webnovel/scripts/manuscript_read.py 稿件.txt --start 61 --through 120
+# 读完后核对短引，列出所有匹配的 [行, 列]
+python skill/longform-webnovel/scripts/manuscript_read.py 稿件.txt --locate '第一处原话' '第二处原话'
+```
 
 ## 主要能力
 

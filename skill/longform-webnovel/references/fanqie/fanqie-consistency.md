@@ -55,7 +55,7 @@
 
 答案是「不会，但剧情需要」时，改阻碍或信息，不改人。详见 [fanqie-character-craft.md](fanqie-character-craft.md)。
 
-写完对白再问：换另一个角色说是否同样成立？成立则 `same-voice`。配角不得集体变成只会吹捧主角的背景板；`anchor` / `recurring` 仍要有自己的立场，见 [supporting-cast.md](../story/supporting-cast.md)。
+写完对白再问：成段交换说话人，立场、关系和口气是否都不受影响？若因此分不清人，再查 `same-voice`；一句通用应答不算。配角不得集体变成只会吹捧主角的背景板；`anchor` / `recurring` 仍要有自己的立场，见 [supporting-cast.md](../story/supporting-cast.md)。
 
 名字、称呼、身份以 `canon/characters.md` 与角色卡为准，写后核对，禁止张冠李戴。
 
@@ -68,4 +68,4 @@
 3. 有没有为爽点让角色降智，或让配角台词可互换？
 4. 新设定有没有写进法则库和时间线？
 
-`moments` 必须引用对不上的前后原文，不能只写「有点出戏」。读者若指出说明书腔、该哭却干，另走自然度，不要用本文件的设定检查代替。
+按[正文回查](../review/story-read.md#从结果倒查事实)定位前后原文。`reader.moments` 只记本章实际反应；跨章依据放在编辑诊断或过程记录，不把后文发现倒填进早期体验。读者若指出说明书腔、该哭却干，另走自然度，不要用本文件的设定检查代替。
