@@ -119,7 +119,7 @@ python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <
 10. 在 staging 中更新 `state/cast-arcs.json`：只为本章真实发生的配角选择、人生状态或关系变化追加证据；普通露面不算弧光推进。有人离开当前这段，或到了该回来的时候，同步改他的 `presence`：当前下线但之后还会出现的，写明回到哪条线和哪件事之后；留给后卷或这条线已经说完的，写明卷或原因。同步更新上场角色的 `cast/{id}/state.json`、`contracts/chapter-NNNN.json`、`intents/chapter-NNNN/` 与 `planning/current-arc.md`。弧未闭环则保持 `open`。卡上标明不再出场的人，本章不再写回来。
 11. 在 staging 中更新 `planning/rolling-outline.md`：长篇只移除已经真正结束的事件，未完事件沿用原完成条件并更新接续点，不因切出一章就删掉这一段。保持贯穿线起点、必经转折和卷末可见；支流不占章号。兑现记录在实际发生的文本切片中，不按章号补齐15章锚点。短故事删掉已经写完的事，只留还没写到目标字数的部分，不向结局之后补情节。
 12. 在 staging 中更新 `project.json` 的章号、总字数和当前卷；新增 `sessions/` 交接记录。短故事全文或短中篇最后一章若要标记 `complete`，同时暂存 `reviews/final-review.json`；短中篇更新 `finiteStory.status`，终审另核对副线、人物归宿和篇幅合同。
-13. 运行 `commit_chapter.py --project <项目> --staging <staging>`。它会构造预览项目、校验、备份并提交；不要绕过此步骤。长篇与短中篇提交后只保留章节文件，不把已提交章合并成合成稿。短故事只在全文标记 `complete` 且校验通过后才生成合成稿。
+13. 长篇和短中篇先完成[接缝复核](#接缝复核)。运行 `commit_chapter.py --project <项目> --staging <staging>`。它会构造预览项目、校验、备份并提交；不要绕过此步骤。长篇与短中篇提交后只保留章节文件，不把已提交章合并成合成稿。短故事只在全文标记 `complete` 且校验通过后才生成合成稿。
 
 提交失败时正式项目保持原状态，修复 staging 后重试。若异常中断造成部分写入，使用脚本报告的备份目录执行 `commit_chapter.py --restore`，不得假装提交成功。
 
@@ -202,3 +202,19 @@ python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <
 - `scripts/dialogue_audit.py`：对白句级体检。统计超 30 字台词、句内 3 处以上句号、问号、制度词、`说道/问道/开口道/低吼道` 一类标签、最长段与对白占比。`--baseline` 只比较方向。编辑在 [dialogue-rewrite-pipeline.md](../review/dialogue-rewrite-pipeline.md) 第①步扫描原稿，第⑤步比较改后稿。数字不是达标线。
 - `scripts/repetition_audit.py`：检查当前章节内及规定前文范围中的长句精确重复与高相似复述，输出哈希绑定的编辑证据。
 - `scripts/validate_project.py`：校验项目结构、JSON 状态、剧情线窗口、爽点正文证据、模式重复、群像合同/意图和提交一致性。
+
+
+## 接缝复核
+
+不为跨过字数阈值补单字、语气词或反复总结。切片时读开头、切点两侧、工作尾稿末行，检查是否有未完成的拼接、重复开场或无指代的残句。`needs-revision` 要先改连续稿再重新测量，不能挪动切点把碎片转嫁给下一章。正常的短对白、数数和有作用的停顿要保留。
+
+恢复时先 `draft_checkpoint.py check --project <项目>`。工作尾稿不合适，只改对应 `tail-working.md`，只删确认无效的残片，确实全是废片可清空。保留 `source.md`、`head.md`、`tail.md`、校验值和历史记录。对照前章重读后运行 `draft_checkpoint.py confirm --project <项目> --note <具体变更及接续依据>`，再重新准备前情。不得用确认给未修的碎行放行。
+
+长篇、短中篇第2章起，正式稿放入 staging 后按右侧章号操作，使用脚本所在目录的路径：
+
+```text
+python scripts/chapter_join.py show --project <项目> --staging <暂存区> --chapter <章号>
+python scripts/chapter_join.py confirm --project <项目> --staging <暂存区> --chapter <章号> --previous <前章末引文> --opening <本章首引文> --note <实际接续判断>
+```
+
+写作者并读前末与后首各300有效字（不足取全部），先看断句和动作是否完成，再核谁说了什么、物件去向、时间地点和状态是否矛盾。发现不通先改再复测重审。各引一句（至少4有效字，短窗取实际长度），说明哪项事实如何延续或改变，不能填模板。记录写入暂存区 reviews，绑定两章全文；任何一边全文变化都需重读。旧章修订连同下一接缝一起查。首章没有前章，仍检查定稿碎行。`chapter_join.py audit --project <项目>` 只读列出各章、接缝和历史快照命中，旧底稿与在库正文分列，不能以底稿替代定稿，也不能自动认定剧情矛盾。

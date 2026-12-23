@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skill" / "longform-webnovel" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import draft_checkpoint
+import chapter_join
 import repetition_audit
 import story_memory
 
@@ -233,6 +234,12 @@ def prepare_stage(
         if working.is_file():
             chapter_text = working.read_text(encoding="utf-8") + chapter_text
     chapter_path.write_text(chapter_text, encoding="utf-8", newline="\n")
+    if long_form:
+        for right in (chapter, chapter+1):
+            if 2 <= right <= max(chapter, read_json(project_root / 'project.json')['lastCommittedChapter']):
+                view = chapter_join.pair(project_root, right, stage)
+                chapter_join.confirm(project_root, stage, right, view['previous'][-32:], view['opening'][:32],
+                                     '合成测试样本的上一段兑现与当章追查接续。')
     if long_form and fresh and save_cut:
         cut = draft_checkpoint.checkpoint_dir(project_root, chapter)
         if cut.exists():

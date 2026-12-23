@@ -1451,6 +1451,13 @@ def main() -> int:
                 if number <= committed:
                     try:
                         check_chapter(root, project, number, path)
+                        from chapter_join import check_reading, findings, pair, receipt_path
+                        join = receipt_path(root, number)
+                        if number > 1 and join.is_file():
+                            check_reading(pair(root, number), load_json(join, errors))
+                        # Historical defects must be visible without preventing a staged repair.
+                        for issue in findings(path.read_text('utf-8-sig')):
+                            warnings.append(f"Chapter {number} L{issue['line']} {issue['severity']}: {issue['code']} {issue['evidence']}")
                     except (ValueError, OSError, TypeError, AttributeError) as exc:
                         errors.append(f'Chapter {number} length audit: {exc}')
         total_content_chars = project.get("totalContentChars")

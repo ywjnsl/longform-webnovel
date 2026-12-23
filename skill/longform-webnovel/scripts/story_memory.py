@@ -92,6 +92,8 @@ def collect(root):
                         session=session, onStage=contract.get('onStage', []))
     prev = f'drafts/continuations/after-{last:04d}/'
     tail = read(prev + 'tail-working.md', True)
+    from chapter_join import require_clean
+    require_clean(tail, '工作尾稿')
     record = json.loads(read(prev + 'checkpoint.json', True))
     current = dc.body_sha(books[last]['text'].encode())
     check = (record.get('checks') or [{}])[-1]

@@ -56,6 +56,11 @@ def save(root: Path, chapter: int, source: Path, head: Path, tail: Path, *, endi
     if "targetChapterChars" in project or "schemaVersion" in project:
         from chapter_length import validate_slice
         validate_slice(project, *(b.decode('utf-8') for b in (raw, first, rest)), ending, reason)
+    else:
+        from chapter_join import require_clean
+        require_clean(raw.decode('utf-8-sig'), '连续稿')
+        require_clean(first.decode('utf-8-sig'), '前片')
+        require_clean(rest.decode('utf-8-sig'), '尾稿')
     record = {
         "schemaVersion": 1,
         "afterChapter": chapter,
@@ -79,6 +84,19 @@ def save(root: Path, chapter: int, source: Path, head: Path, tail: Path, *, endi
         shutil.rmtree(directory)
         raise
     return {"status": "saved", "afterChapter": chapter, "checkpoint": str(directory.resolve())}
+
+
+def require_working_tail(root, number):
+    from chapter_join import chapter, require_clean
+    folder = checkpoint_dir(root, number)
+    data = load_json(folder / 'checkpoint.json')
+    working = (folder / 'tail-working.md').read_bytes()
+    require_clean(working.decode('utf-8-sig'), '工作尾稿')
+    if sha(working) != data['tailSha256']:
+        last = (data.get('checks') or [{}])[-1]
+        if (last.get('workingTailSha256') != sha(working) or
+                last.get('predecessorBodySha256') != body_sha(chapter(root, number).encode())):
+            raise ValueError('工作尾稿改动后须先回读并 confirm')
 
 
 def inspect(root: Path) -> tuple[dict, Path | None, dict | None]:
@@ -132,6 +150,12 @@ def inspect(root: Path) -> tuple[dict, Path | None, dict | None]:
         emptyTail=not working.strip(),
         claim="version-check-only-not-semantic-continuity-validation",
     )
+    from chapter_join import findings
+    issues = findings(working.decode('utf-8-sig'))
+    if issues:
+        report['tailFindings'] = issues
+        if any(i['severity'] == 'block' for i in issues) or not checked:
+            report['status'] = 'review-required'
     return report, directory, record
 
 
@@ -141,6 +165,8 @@ def confirm(root: Path, note: str) -> dict:
     report, directory, record = inspect(root)
     if directory is None:
         raise ValueError("No checkpoint for the current committed predecessor")
+    if any(i['severity'] == 'block' for i in report.get('tailFindings', [])):
+        raise ValueError('先修订 tail-working.md 中的碎行；保留原始 tail.md，不得以确认替代修订')
     record["checks"].append({
         "checkedAt": utc_now(),
         "predecessorBodySha256": report["predecessorBodySha256"],

@@ -141,6 +141,10 @@ def suggest_cut(text: str, target: int = 2500, window: int = 100, *, final: bool
 
 
 def export_slices(source: Path, head: Path, tail: Path, text: str, offset: int) -> None:
+    from chapter_join import require_clean
+    require_clean(text, '连续稿')
+    require_clean(text[:offset], '前片')
+    require_clean(text[offset:], '尾稿')
     paths = [source.resolve(), head.resolve(), tail.resolve()]
     if len(set(paths)) != 3:
         raise ValueError("Source, head and tail must be different paths")
@@ -177,6 +181,16 @@ def main() -> int:
         text = raw.decode("utf-8")
         report = suggest_cut(text, args.target, args.window, final=args.final, ending=args.ending, reason=args.closing_reason)
         report["sourceSha256"] = hashlib.sha256(raw).hexdigest()
+        from chapter_join import findings
+        issues = findings(text)
+        if report['status'] == 'ready':
+            offset = report['cutPoint']['offset']
+            for part, prose in [('head', text[:offset]), ('tail', text[offset:])]:
+                issues.extend(dict(item, part=part) for item in findings(prose) if item not in issues)
+        if issues:
+            report['findings'] = issues
+        if any(item['severity'] == 'block' for item in issues):
+            report.update(status='needs-revision', cutPoint=None)
         if args.head:
             if report["status"] != "ready":
                 print(json.dumps(report, ensure_ascii=False, indent=2))

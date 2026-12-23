@@ -20,7 +20,12 @@ def is_ending(ending, reason):
     return True
 
 
-def validate_slice(project, source, head, tail, ending=None, reason=''):
+def validate_slice(project, source, head, tail, ending=None, reason='', *, historical=False):
+    # Never make an immutable old snapshot unrepairable. Validate the revised body separately.
+    if not historical:
+        from chapter_join import require_clean
+        for label, part in [('连续稿', source), ('前片', head), ('尾稿', tail)]:
+            require_clean(part, label)
     target, window = threshold(project)
     closing = is_ending(ending, reason)
     if head + tail != source or not head.strip():
@@ -44,7 +49,7 @@ def validate_slice(project, source, head, tail, ending=None, reason=''):
 def check_chapter(root, project, number, path, *, fresh=False):
     if story_mode(project) not in ('serial', 'novella'):
         return
-    from draft_checkpoint import checkpoint_dir, sha, body_sha
+    from draft_checkpoint import checkpoint_dir, sha, body_sha, require_working_tail
     target, window = threshold(project)
     text = path.read_text('utf-8')
     actual = count(text)
@@ -65,10 +70,18 @@ def check_chapter(root, project, number, path, *, fresh=False):
         raw.append(data)
     if body_sha(raw[1]) != record.get('headBodySha256') or not (folder/'tail-working.md').is_file():
         raise ValueError(f'Chapter {number}: incomplete checkpoint')
-    validate_slice(project, *(b.decode('utf-8') for b in raw), record.get('ending'), record.get('closingReason',''))
+    validate_slice(project, *(b.decode('utf-8') for b in raw), record.get('ending'), record.get('closingReason',''), historical=not fresh)
+    if fresh:
+        from chapter_join import require_clean
+        require_clean(text, f'第{number}章定稿')
+        working = (folder/'tail-working.md').read_bytes()
+        require_clean(working.decode('utf-8-sig'), '待入库工作尾稿')
+        if working != raw[2]:
+            require_working_tail(root, number)
     if fresh and number > 1:
         prior = checkpoint_dir(root, number - 1)/'tail-working.md'
         if prior.is_file():
+            require_working_tail(root, number-1)
             tail = prior.read_text('utf-8-sig').strip()
             if tail and not raw[0].decode('utf-8-sig').replace('\r\n','\n').strip().startswith(tail):
                 raise ValueError(f'Chapter {number}: missing working tail from preceding chapter')

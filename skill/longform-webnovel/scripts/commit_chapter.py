@@ -290,6 +290,9 @@ def main() -> int:
             path = next((shadow / 'chapters').glob(f'第{chapter:04d}章-*.txt'))
             check_chapter(shadow, proposed, chapter, path, fresh=chapter > load_json(root/'project.json')['lastCommittedChapter'])
             validate_legacy_chapter_revision(root, shadow, chapter, args.allow_revision)
+        if story_mode(proposed) in ('serial', 'novella'):
+            from chapter_join import check_staged
+            check_staged(shadow, chapters, proposed['lastCommittedChapter'])
         if args.allow_revision:
             validate_revision_dependencies(root, shadow, staged)
         chapter = chapters[-1]
