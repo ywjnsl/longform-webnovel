@@ -82,9 +82,9 @@ python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书�
 
 1. 定位包含 `project.json` 的项目根目录。
 2. 若 `schemaVersion` 旧于当前版本，缺少 v6 群像文件、v7 自然度门禁或 v8 重复门禁，先按 [operations.md](operations.md) 运行 `migrate_project.py`。
-3. `serial` 先读取需要接续的原段，保留读者当下的疑问，再做以下筹备。读取 `canon/story-contract.md`、`canon/style-profile.md`、`canon/publishing-package.md`、`canon/laws.md`、`planning/current-volume.md`、`planning/rolling-outline.md`、`planning/current-arc.md`。
+3. `serial` 先读取需要接续的原段，保留读者当下的疑问。第2章起执行 [前情回查](story-memory.md)，按本次事件补充人物、关键词或指定旧章，阅读实际原文后由写作者完成证据核对。读取 `canon/story-contract.md`、`canon/style-profile.md`、`canon/publishing-package.md`、`canon/laws.md`、`planning/current-volume.md`、`planning/rolling-outline.md`、`planning/current-arc.md`。
 4. 读取 `state/story-state.json`、`state/threads.json`、`state/rewards.json`、`state/cast-arcs.json`、`state/decisions.json`，以及上场角色的 `cast/{id}/state.json`。
-5. 核对最近 1–2 章正文（已读的沿用）、对应审稿报告和最新 `sessions/` 记录；长篇与短中篇先按 [operations.md](operations.md) 的“尾稿保存与跨会话恢复”运行 `draft_checkpoint.py check --project <项目目录>`，优先恢复已写工作尾稿，核对前章最终稿与尾稿的接续。读取 `canon/style-profile.md` 中作者确认的声音证据和适用于本章场景的朱雀候选样本（若存在）。角色状态指向更早的关系转折、未结代价或旧目标时，回查对应正文；只查当前事件需要的前因，不因章界重置关系和情绪。
+5. 长篇核对最近3至5章完整正文（默认5章，已读且版本未变可沿用），其他模式核对最近1至2章。核对对应审稿报告和最新 `sessions/` 记录；长篇与短中篇先按 [operations.md](operations.md) 的“尾稿保存与跨会话恢复”运行 `draft_checkpoint.py check --project <项目目录>`，优先恢复已写工作尾稿，核对前章最终稿与尾稿的接续。读取 `canon/style-profile.md` 中作者确认的声音证据和适用于本章场景的朱雀候选样本（若存在）。角色状态指向更早的关系转折、未结代价或旧目标时，回查对应正文；只查当前事件需要的前因，不因章界重置关系和情绪。
 6. 运行 `validate_project.py`。先处理错误；把警告纳入本章计划。
 7. 若存在会阻断本章或当前写作范围的未决重大决策，先给出 2–4 个明确选项及影响，等待作者选择；未来章的判断点不提前阻断当前章。
 8. **筹备。** 若无阻断，新事件按 [ensemble.md](../story/ensemble.md) 写合同、按角色知情边界收意图并依法则裁定；同一未完事件跨章先复用有效的前卡、意图与裁定，只有影响选择或合法性的新事实才触发更新。逐章归档不等于逐章重新提案，复制快照的方法见ensemble。先核对当前事件所需的法则、时间线、角色卡与正文，再按任务选读写法参考。短故事或番茄投稿在筹备与编辑阶段核对签约、人物与一致性，开篇另核对信息流入口。按 [writer-context.md](../writing/writer-context.md) 选取具体事实、关键意图、相关正文与声音依据，不向写手堆叠课堂全文、诊断清单或机制名称。
@@ -100,13 +100,13 @@ python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书�
 
 1. 按 [operations.md](operations.md) 创建 staging 目录，把新正文和所有拟更新文件按项目相对路径写入 staging。
 2. 写作时先保存连续正文草稿；切出约2500有效字的一片后，先按operations用 `draft_checkpoint.py save` 保存切片前原稿、前片与尾稿，再按实际内容确定标题，写入 staging 的 `chapters/第NNNN章-标题.txt`。正文是纯文本：不要加 `#` 标题，不要把同一章再写成 `.md`。章名需要出现时，首行只写 `第NNNN章 标题`。未完事件仍留在当前弧与滚动事件纲中，尾后草稿不能提前进入正史。不要覆盖现有章节，除非用户明确要求修订。保存该片原稿到 `reviews/drafts/第NNNN章-before-naturalization.txt`，完成后处理并写 `reviews/第NNNN章-naturalization.md`，再运行指标与审稿；报告绑定最终正文。前片提交后先检查保存点，再接续工作尾稿，避免语言或结构改动使尾稿失配。
-3. 写作时用 `chapter_cut.py` 定位未切草稿的边界，默认只输出报告。`continue` 表示当前事件继续推进；`ready` 给出 `cutPoint.offset`（原始文本的Unicode字符索引）及两片有效字数；`needs-boundary` 表示附近未找到句段边界，检查已有文本，不改写剧情来适应切点。阈值使用项目的 `targetChapterChars`（默认2500）；`--window` 默认100是自动选点的距离限制，不是写作篇幅合同。事件已经结束时加 `--final` 处理余片。需要导出时同时指定两个新路径，脚本保留原稿与全部尾后文字，拒绝覆盖已有文件：
+3. 写作时用 `chapter_cut.py` 定位未切草稿的边界，默认只输出报告。`continue` 表示当前事件继续推进；`ready` 给出 `cutPoint.offset`（原始文本的Unicode字符索引）及两片有效字数；`needs-boundary` 表示附近未找到句段边界，检查已有文本，不改写剧情来适应切点。阈值使用项目的 `targetChapterChars`（默认2500）；`--window` 默认100是自动选点的距离限制，不是写作篇幅合同。长篇和短中篇用 `content_char_count` 计有效字。普通连续稿达到 `targetChapterChars`（默认2500）才可切，取前后100字内完整句段，切片后保存原稿、前片和尾稿，审完再测定稿，默认低于2400字拒绝入库。`--final` 不豁免短稿。确为卷末或全书收尾，切片和保存两步都须提供 `--ending volume` 或 `--ending book` 及 `--closing-reason` 的实际原因。按项目运行 `prose_lint.py`、`repetition_audit.py --project`，禁止手填。批量写作逐片同检。需要导出时同时指定两个新路径，脚本保留原稿与全部尾后文字，拒绝覆盖已有文件：
 
 ```bash
 python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <当前片新文件> --tail <尾后草稿新文件>
 ```
 
-   导出两份文件连接后与源文件逐字节相同；标题在切出后添加，尾后草稿不提前进入正史。该操作只用于长篇与短中篇的连续草稿，不能对已确认或已审稿章节重新切分。切片后的字数、段落与语言指标仍由 `chapter_metrics.py` 统计；其中 `lengthSignal` 只为未切草稿服务，`cutPoint` 与切点工具一致。短故事按目标字数写一整篇，不按分节切。
+   导出两份文件连接后与源文件逐字节相同；标题在切出后添加，尾后草稿不提前进入正史。该操作只用于长篇与短中篇的连续草稿，经作者明确授权重切时，先备份原书，在独立副本重切、复审、核对章号和正史后再替换。切片后的字数、段落与语言指标仍由 `chapter_metrics.py` 统计；其中 `lengthSignal` 只为未切草稿服务，`cutPoint` 与切点工具一致。短故事按目标字数写一整篇，不按分节切。
 
    `fanqie-short-story` 的开篇还要运行 `opening_audit.py <正文文件> --window 200`，并按 [short-story-information-flow.md](../fanqie/short-story-information-flow.md) 完成冷读者复述与编辑因果检查。正文变化后重新运行，不能沿用旧窗口判断。
 

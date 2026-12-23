@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -46,7 +47,10 @@ def sync(home: Path, apply: bool) -> int:
     if existing:
         backups = home / "backups"
         backups.mkdir(parents=True, exist_ok=True)
-        backup = Path(tempfile.mkdtemp(prefix="longform-webnovel-", dir=backups))
+        # On Windows, Python's private temporary directories can exclude the
+        # workspace identity. Inherit the ACL of the selected backup directory.
+        backup = backups / f"longform-webnovel-{uuid.uuid4().hex}"
+        backup.mkdir(mode=0o777 if os.name == "nt" else 0o700)
         for path in existing:
             (backup / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(target / path, backup / path)
@@ -54,10 +58,16 @@ def sync(home: Path, apply: bool) -> int:
     for path in changed:
         dst = target / path
         dst.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=dst.parent) as temporary:
-            staged = Path(temporary) / dst.name
-            shutil.copy2(source / path, staged)
+        # Stage beside the destination, on the same volume as the atomic replace.
+        temporary = tempfile.NamedTemporaryFile(dir=dst.parent, delete=False)
+        staged = Path(temporary.name)
+        try:
+            with temporary, (source / path).open("rb") as stream:
+                shutil.copyfileobj(stream, temporary)
+            shutil.copystat(source / path, staged)
             staged.replace(dst)
+        finally:
+            staged.unlink(missing_ok=True)
     for path in paths:
         if (source / path).read_bytes() != (target / path).read_bytes():
             raise SystemExit(f"同步后校验失败 {path}")

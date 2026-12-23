@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import importlib.util
+import random
 import re
 import shutil
 import subprocess
@@ -17,6 +18,11 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skill" / "longform-webnovel" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import draft_checkpoint
+import repetition_audit
+import story_memory
+
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 ASCII_WORD_RE = re.compile(r"[A-Za-z0-9]+")
 
@@ -101,9 +107,35 @@ def initialize(path: Path, title: str, *, mode: str = "serial") -> None:
     write_json(path / "state/cast-arcs.json", cast_doc)
 
 
+def sample_body(chapter: int, snippet: str) -> str:
+    # Vary the sentence lengths and characters without borrowing real manuscripts.
+    rng = random.Random(chapter)
+    lines = []
+    remaining = 2500
+    while remaining:
+        size = min(remaining, (9, 14, 23, 31, 43)[len(lines) % 5])
+        lines.append("".join(chr(rng.randrange(0x4E00, 0x9F00)) for _ in range(size)) + "。")
+        remaining -= size
+    return "\n".join([*lines, snippet, ""])
+
+
+def save_sample(root: Path, chapter: int, head: Path) -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        tail = Path(folder) / "tail.md"
+        tail.write_bytes(b"")
+        draft_checkpoint.save(root, chapter, head, head, tail)
+
+
 def create_legacy_project(path: Path) -> None:
     initialize(path, "旧项目")
     project = read_json(path / "project.json")
+    # Use archived cuts so the migration test isolates the legacy review fields.
+    for chapter in range(1, 4):
+        head = path / "chapters" / f"第{chapter:04d}章-旧章.md"
+        head.write_text(sample_body(chapter, f"旧正文第{chapter}章。"), encoding="utf-8")
+        save_sample(path, chapter, head)
+        project["lastCommittedChapter"] = chapter
+        write_json(path / "project.json", project)
     project["schemaVersion"] = 1
     project.pop("styleProfile", None)
     project.pop("publishingPackage", None)
@@ -135,8 +167,6 @@ def create_legacy_project(path: Path) -> None:
         ],
     }
     write_json(path / "state/rewards.json", rewards)
-    for chapter in range(1, 4):
-        (path / "chapters" / f"第{chapter:04d}章-旧章.md").write_text(f"# 第{chapter}章\n\n旧正文第{chapter}章。\n", encoding="utf-8")
 
 
 def make_beat(chapter: int, level: str, conflict: str, solution: str, *, evidence: str | None = None) -> dict:
@@ -167,11 +197,22 @@ def prepare_stage(
     body_evidence: str | None = None,
     overwrite_first: bool = False,
     prose: str | None = None,
+    save_cut: bool = True,
 ) -> None:
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
     project = read_json(project_root / "project.json")
+    fresh = chapter > project["lastCommittedChapter"]
+    serial = project.get("storyMode", "serial") == "serial"
+    long_form = serial or project.get("storyMode") == "novella"
+    if serial and fresh and chapter > 1:
+        cast = [p.parent.name for p in (project_root / "cast").glob("*/state.json")]
+        context = story_memory.prepare(project_root, cast=cast)
+        previous = story_memory.reading(project_root, chapter - 1).strip()
+        old = next(iter(context["related"]), None)
+        quote = story_memory.reading(project_root, old).strip()[-12:] if old else ""
+        story_memory.confirm(project_root, "测试接续前章末段的兑现。", previous[-12:], old, quote)
     project["lastCommittedChapter"] = chapter
     project["latestDraftChapter"] = chapter
 
@@ -186,7 +227,18 @@ def prepare_stage(
     chapter_path = stage / "chapters" / f"第{chapter:04d}章-测试章.txt"
     chapter_path.parent.mkdir(parents=True, exist_ok=True)
     chapter_text = prose if prose is not None else f"# 第{chapter}章\n\n局面持续推进。{snippet}\n"
-    chapter_path.write_text(chapter_text, encoding="utf-8")
+    if long_form and prose is None:
+        chapter_text = sample_body(chapter, snippet)
+        working = draft_checkpoint.checkpoint_dir(project_root, chapter - 1) / "tail-working.md"
+        if working.is_file():
+            chapter_text = working.read_text(encoding="utf-8") + chapter_text
+    chapter_path.write_text(chapter_text, encoding="utf-8", newline="\n")
+    if long_form and fresh and save_cut:
+        cut = draft_checkpoint.checkpoint_dir(project_root, chapter)
+        if cut.exists():
+            assert (cut / "head.md").read_bytes() == chapter_path.read_bytes()
+        else:
+            save_sample(project_root, chapter, chapter_path)
     review_dir = stage / "reviews"
     review_dir.mkdir(parents=True, exist_ok=True)
     run(
@@ -197,32 +249,9 @@ def prepare_stage(
         str(review_dir / f"第{chapter:04d}章-lint.json"),
     )
     digest = hashlib.sha256(chapter_text.encode("utf-8")).hexdigest()
-    previous = sorted(
-        (int(match.group(1)), path)
-        for path in (project_root / "chapters").glob("第*章-*.txt")
-        if (match := re.match(r"^第(\d{4,})章-.+\.txt$", path.name))
-        and int(match.group(1)) < chapter
-    )
-    compared = previous if project.get("storyMode") == "fanqie-short-story" else previous[-5:]
     write_json(
         review_dir / f"第{chapter:04d}章-repetition.json",
-        {
-            "schemaVersion": 1,
-            "chapter": chapter,
-            "reviewedTextSha256": digest,
-            "claim": "editorial-repetition-signals-not-authorship-detection",
-            "scopeFiles": [
-                f"chapters/{chapter_path.name}",
-                *(f"chapters/{path.name}" for _, path in compared),
-            ],
-            "thresholds": {
-                "exactMinChars": 14,
-                "nearMinChars": 18,
-                "nearJaccard": 0.82,
-            },
-            "status": "pass",
-            "findings": [],
-        },
+        repetition_audit.analyze_paths(chapter_path, repetition_audit.project_comparisons(chapter_path, project_root)),
     )
     write_json(
         review_dir / f"第{chapter:04d}章-review.json",
@@ -468,7 +497,7 @@ def test_short_story_mode(base: Path) -> None:
 def test_content_based_short_story(base: Path) -> None:
     # The same complete manuscript can be stored as one or several files.
     excerpt = ["她当众拿回了旧车钥匙。", "账簿上的名字被换掉了。", "她亲手合上了最后一道门。"]
-    body = "甲" * 2500 + excerpt[0] + "乙" * 2490 + excerpt[1] + "丙" * 2990 + excerpt[2] + "丁" * 2010
+    body = "甲" * 2500 + excerpt[0] + "乙" * 2490 + excerpt[1] + "丙" * 2990 + excerpt[2] + "丁" * 1005 + "戊" * 1005
     late = "甲" * 1800 + excerpt[0] + "乙" * 5400 + excerpt[1] + "丙" * 2800 + excerpt[2]
     variants = {"single": [body], "split": [body[:6000], body[6000:9000], body[9000:]], "late": [late]}
     for name, sections in variants.items():
@@ -1459,6 +1488,10 @@ def test_review_gate(base: Path) -> None:
     stage = base / "review-stage"
     initialize(project, "独立审稿测试")
 
+    prepare_stage(project, stage, 1, prose="字" * 2399 + "。", save_cut=False)
+    assert "minimum 2400" in commit(project, stage, expect=1)["error"]
+    prepare_stage(project, stage, 1, save_cut=False)
+    assert "missing draft checkpoint" in commit(project, stage, expect=1)["error"]
     prepare_stage(project, stage, 1)
     (stage / "reviews/第0001章-lint.json").unlink()
     assert "第0001章-lint.json" in commit(project, stage, expect=1)["error"]
@@ -1929,6 +1962,11 @@ def test_event_context_carry_forward(base: Path) -> None:
     commit(project, stage)
 
     prepare_stage(project, stage, 2)
+    receipt = story_memory.folder(project) / "checked-0002.json"
+    confirmation = receipt.read_bytes()
+    receipt.unlink()
+    assert "story_memory.py confirm" in commit(project, stage, expect=1)["error"]
+    receipt.write_bytes(confirmation)
     carried_contract = read_json(project / "contracts/chapter-0001.json")
     carried_contract["chapter"] = 2
     write_json(stage / "contracts/chapter-0002.json", carried_contract)
@@ -1958,7 +1996,7 @@ def test_event_context_carry_forward(base: Path) -> None:
 def test_persistent_tail_across_commit_and_restore(base: Path) -> None:
     project, stage = base / "draft-recovery", base / "draft-recovery-stage"
     initialize(project, "持久尾稿恢复")
-    prepare_stage(project, stage, 1)
+    prepare_stage(project, stage, 1, save_cut=False)
     head = stage / "chapters/第0001章-测试章.txt"
     tail = base / "recovery-tail.md"
     source = base / "recovery-source.md"
@@ -1982,10 +2020,12 @@ def test_persistent_tail_across_commit_and_restore(base: Path) -> None:
     tail.unlink()
     prepare_stage(project, stage, 2)
     second = commit(project, stage)
-    assert json.loads(run(*check).stdout)["status"] == "no-checkpoint"
+    assert json.loads(run(*check).stdout)["status"] == "ready"
+    assert (project / "chapters/第0002章-测试章.txt").read_text(encoding="utf-8").startswith("未提交的尾稿")
     assert (checkpoint / "tail-working.md").read_bytes() == tail_raw
     run(sys.executable, str(SCRIPTS / "commit_chapter.py"), "--project", str(project), "--restore", second["backup"])
-    assert json.loads(run(*check).stdout)["status"] == "ready"
+    # Restore keeps the newer cut available for recovery, without consuming the old tail.
+    assert json.loads(run(*check, expect=1).stdout)["status"] == "awaiting-commit"
     assert (checkpoint / "tail-working.md").read_bytes() == tail_raw
 
 

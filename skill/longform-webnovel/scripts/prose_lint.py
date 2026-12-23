@@ -314,7 +314,14 @@ def cadence_packages(text: str) -> list[str]:
             and DIALOGUE_RE.search(dialogue)
             and any(marker in conclusion for marker in conclusion_markers)
         ):
-            candidates.append(" / ".join((action, dialogue, conclusion)))
+            # Keep the original paragraph separators in a quoted passage.
+            pattern = r"\s+".join(map(re.escape, (action, dialogue, conclusion)))
+            passage = re.search(pattern, text)
+            if passage:
+                candidates.append(passage.group(0))
+            else:
+                # Markdown may have been stripped for analysis.
+                candidates.extend(line for line in (action, dialogue, conclusion) if line in text)
     return candidates[:3] if len(candidates) >= 2 else []
 
 

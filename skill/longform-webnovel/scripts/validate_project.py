@@ -1445,6 +1445,14 @@ def main() -> int:
             errors.append(f"Missing committed chapter file(s): {preview}{suffix}")
         if draft > 0 and draft not in chapter_files:
             errors.append(f"latestDraftChapter {draft} has no matching chapter file")
+        if mode in ('serial','novella'):
+            from chapter_length import check_chapter
+            for number, path in sorted(chapter_files.items()):
+                if number <= committed:
+                    try:
+                        check_chapter(root, project, number, path)
+                    except (ValueError, OSError, TypeError, AttributeError) as exc:
+                        errors.append(f'Chapter {number} length audit: {exc}')
         total_content_chars = project.get("totalContentChars")
         measured_total = None if missing else sum(
             content_char_count(chapter_files[number].read_text(encoding="utf-8"))

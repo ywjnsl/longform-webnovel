@@ -36,11 +36,12 @@ class ChapterCutTests(unittest.TestCase):
         self.assertTrue(text[:point["offset"]].endswith('。”\r\n\r\n'))
         self.assertEqual(point["headChars"], 2496)
 
-    def test_no_early_cut_and_event_end_residual(self):
+    def test_no_early_cut_and_volume_end_residual(self):
         text = '甲。' * 2250
         self.assertEqual(suggest_cut(text)["status"], "continue")
         self.assertEqual(metrics(text, 2500)["lengthSignal"], "continue")
-        final = self.assert_counted_slice(text, 2500, final=True)["cutPoint"]
+        self.assertEqual(suggest_cut(text, final=True)["status"], "continue")
+        final = self.assert_counted_slice(text, 2500, ending="volume", reason="卷尾已收束")["cutPoint"]
         self.assertEqual(final["offset"], len(text))
         self.assertEqual(final["tailChars"], 0)
 

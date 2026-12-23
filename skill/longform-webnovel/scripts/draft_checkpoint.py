@@ -41,7 +41,7 @@ def checkpoint_dir(root: Path, chapter: int) -> Path:
     return directory
 
 
-def save(root: Path, chapter: int, source: Path, head: Path, tail: Path) -> dict:
+def save(root: Path, chapter: int, source: Path, head: Path, tail: Path, *, ending=None, reason='') -> dict:
     committed = project_context(root)
     if chapter < 1 or chapter not in {committed, committed + 1}:
         raise ValueError("after-chapter must be the current or next committed chapter")
@@ -52,6 +52,10 @@ def save(root: Path, chapter: int, source: Path, head: Path, tail: Path) -> dict
         raise ValueError("Head and tail must reassemble the source byte for byte")
     if not content_char_count(first.decode("utf-8")):
         raise ValueError("Head must contain prose")
+    project = load_json(root / "project.json")
+    if "targetChapterChars" in project or "schemaVersion" in project:
+        from chapter_length import validate_slice
+        validate_slice(project, *(b.decode('utf-8') for b in (raw, first, rest)), ending, reason)
     record = {
         "schemaVersion": 1,
         "afterChapter": chapter,
@@ -63,6 +67,8 @@ def save(root: Path, chapter: int, source: Path, head: Path, tail: Path) -> dict
         "checks": [],
     }
     directory = checkpoint_dir(root, chapter)
+    if ending:
+        record.update(ending=ending, closingReason=reason)
     # Reserve a new directory; never replace an earlier recovery point.
     directory.mkdir(parents=True, exist_ok=False)
     try:
@@ -153,6 +159,8 @@ def main() -> int:
         sub.add_argument("--project", required=True, type=Path)
         if name == "save":
             sub.add_argument("--after-chapter", required=True, type=int)
+            sub.add_argument('--ending', choices=['volume','book'])
+            sub.add_argument('--closing-reason', default='')
             for filename in ("source", "head", "tail"):
                 sub.add_argument(f"--{filename}", required=True, type=Path)
         elif name == "confirm":
@@ -160,7 +168,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.operation == "save":
-            report = save(args.project, args.after_chapter, args.source, args.head, args.tail)
+            report = save(args.project, args.after_chapter, args.source, args.head, args.tail, ending=args.ending, reason=args.closing_reason)
         elif args.operation == "confirm":
             report = confirm(args.project, args.note)
         else:

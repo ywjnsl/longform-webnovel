@@ -84,7 +84,9 @@ def masked_prose(text: str) -> tuple[str, list[tuple[int, int]]]:
     return "".join(lines), sorted(protected)
 
 
-def suggest_cut(text: str, target: int = 2500, window: int = 100, *, final: bool = False) -> dict:
+def suggest_cut(text: str, target: int = 2500, window: int = 100, *, final: bool = False, ending=None, reason: str = "") -> dict:
+    from chapter_length import is_ending
+    closing = is_ending(ending, reason)
     if target <= 0 or window < 0:
         raise ValueError("target must be positive and window non-negative")
     masked, protected = masked_prose(text)
@@ -97,9 +99,10 @@ def suggest_cut(text: str, target: int = 2500, window: int = 100, *, final: bool
     if not total:
         result["status"] = "empty"
         return result
+    if closing and total <= target + window:
+        result.update(status="ready", cutPoint={"offset": len(text), "headChars": total, "tailChars": 0, "boundary": ending + "-end"})
+        return result
     if total < target:
-        if final:
-            result.update(status="ready", cutPoint={"offset": len(text), "headChars": total, "tailChars": 0, "boundary": "event-end"})
         return result
 
     candidates = {}
@@ -161,7 +164,9 @@ def main() -> int:
     parser.add_argument("draft", type=Path)
     parser.add_argument("--target", type=int, default=2500)
     parser.add_argument("--window", type=int, default=100, help="Maximum effective-character distance for automatic export")
-    parser.add_argument("--final", action="store_true", help="The event ended; its remaining text may end at EOF")
+    parser.add_argument("--final", action="store_true", help="Allow EOF as a boundary only after reaching target")
+    parser.add_argument('--ending', choices=['volume','book'])
+    parser.add_argument('--closing-reason', default='')
     parser.add_argument("--head", type=Path, help="Export the current slice to a new file")
     parser.add_argument("--tail", type=Path, help="Export the remaining draft to a new file")
     args = parser.parse_args()
@@ -170,7 +175,7 @@ def main() -> int:
     try:
         raw = args.draft.read_bytes()
         text = raw.decode("utf-8")
-        report = suggest_cut(text, args.target, args.window, final=args.final)
+        report = suggest_cut(text, args.target, args.window, final=args.final, ending=args.ending, reason=args.closing_reason)
         report["sourceSha256"] = hashlib.sha256(raw).hexdigest()
         if args.head:
             if report["status"] != "ready":

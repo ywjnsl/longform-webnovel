@@ -64,7 +64,9 @@ def link_tree(source: Path, destination: Path) -> None:
 def build_shadow(root: Path, staged: dict[str, Path]) -> Path:
     transaction_root = root / ".webnovel" / "transactions"
     transaction_root.mkdir(parents=True, exist_ok=True)
-    shadow = Path(tempfile.mkdtemp(prefix="preview-", dir=transaction_root))
+    import uuid
+    shadow = transaction_root / ('preview-' + uuid.uuid4().hex)
+    shadow.mkdir()
 
     shutil.copy2(root / "project.json", shadow / "project.json")
     # The validator checks completed market research against its dated snapshot.
@@ -76,6 +78,8 @@ def build_shadow(root: Path, staged: dict[str, Path]) -> Path:
     for name in ("chapters", "reviews", "sessions"):
         link_tree(root / name, shadow / name)
 
+    if (root/'drafts'/'continuations').is_dir():
+        link_tree(root/'drafts'/'continuations', shadow/'drafts'/'continuations')
     for relative, source in staged.items():
         copy_file_atomic(source, shadow / relative)
 
@@ -122,6 +126,9 @@ def release_lock(descriptor: int, lock: Path) -> None:
 def validate_transition(root: Path, staged: dict[str, Path], allow_revision: bool) -> list[int]:
     current = load_json(root / "project.json")
     proposed = load_json(staged["project.json"])
+    if (story_mode(current) != story_mode(proposed) or
+            current.get('targetChapterChars',2500) != proposed.get('targetChapterChars',2500)):
+        raise ValueError('Chapter commits cannot change the story mode or the length target')
     old_committed = current.get("lastCommittedChapter")
     new_committed = proposed.get("lastCommittedChapter")
     new_draft = proposed.get("latestDraftChapter")
@@ -271,8 +278,17 @@ def main() -> int:
             raise ValueError(f"Staging directory does not exist: {staging}")
         staged = collect_staged_files(staging)
         chapters = validate_transition(root, staged, args.allow_revision)
+        # Read the PREVIOUS committed state, before staging overlays its successor.
+        from story_memory import require_context
+        contract = staged.get(f'contracts/chapter-{chapters[-1]:04d}.json')
+        people = load_json(contract).get('onStage', []) if contract else []
+        require_context(root, chapters[-1], people)
         shadow = build_shadow(root, staged)
         for chapter in chapters:
+            from chapter_length import check_chapter
+            proposed = load_json(shadow / 'project.json')
+            path = next((shadow / 'chapters').glob(f'第{chapter:04d}章-*.txt'))
+            check_chapter(shadow, proposed, chapter, path, fresh=chapter > load_json(root/'project.json')['lastCommittedChapter'])
             validate_legacy_chapter_revision(root, shadow, chapter, args.allow_revision)
         if args.allow_revision:
             validate_revision_dependencies(root, shadow, staged)
