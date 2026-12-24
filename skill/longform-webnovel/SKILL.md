@@ -15,6 +15,8 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 任务已明确授权的选择直接沿用，不因切换流程重复询问。具体写法优先服从作者确认的声音、叙述权限和当前场景；参考中的方法不自动成为全书禁令。
 
+**写作指导分层使用**：作者明确要求、项目正史与交付约束是硬边界；创作原则用于判断，不是逐项验收表；具体技巧按当前问题按需读取。不要把一次改写有效的解法推广成每篇规则，也不要为了证明遵循 Skill 而强加悬念、反转、人物缺点、反派苦衷、成长、温情或物件回扣。若正文没有可指出的读者代价，允许保留。对较弱模型，优先给短而直接的任务目标和必要边界；不要用层层检查表替代写作，详细诊断留在写后审读。
+
 审读或复盘（包括只有正文的稿件）先[顺读，再回查](references/review/story-read.md)，其余准备放在阅读记录之后。长篇沿用[正文初读](references/review/review-system.md#长篇初读)。策划、写作、修订和复盘需读随工具分发的[共享创作经验](references/writing/shared-experience.md)，只取与本次作品相符的选择。若工作区有 `创作稿/创作经验.md`，再核对作者的私有偏好。接续已有作品时按需读该作品的 `复盘.md` 与对应版本的记录。没有私人资料也能开始新作，不假设读过其他电脑的聊天。复盘按[发布后反馈](references/publishing/performance-feedback.md)分开保存私人事实与可共享的经验。
 
 ## 长篇前情检索
@@ -34,7 +36,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 - 规则交涉与职业场面保留会改变人物选择的细节，叙述重心由题材和故事合同决定。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
-- 正文把判断写成当场看得见的证据。长篇也可由直接感受和讲述者的口气给出依据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：从最想讲的瞬间和这个人独有的口气入手。第一场让选择有下文，试读给一次独立回报，结局答完主问题。中段不强压低谷，结尾不强迫人物想通。改稿保护有趣的闲笔和偏爱，具体阻碍阅读才改。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
+- 正文把判断写成当场看得见的证据。长篇也可由直接感受和讲述者的口气给出依据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白像在递话、同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：从最想讲的瞬间和这个人独有的口气入手。第一场让选择有下文，试读给一次独立回报，结局答完主问题。中段不强压低谷，结尾不强迫人物想通。改稿保护有趣的闲笔和偏爱，具体阻碍阅读才改。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
@@ -66,7 +68,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 | 人物、群像、关系设计 | [supporting-cast.md](references/story/supporting-cast.md)、[ensemble-character.md](references/story/ensemble-character.md)；关系转折或连续性问题再读 [narrative-continuity.md](references/writing/narrative-continuity.md) |
 | 战力、合作、利益与误判诊断 | [conflict-and-inference.md](references/writing/conflict-and-inference.md)、[fanqie-consistency.md](references/fanqie/fanqie-consistency.md) |
 | 正文出现具体写法问题 | [chapter-craft.md](references/writing/chapter-craft.md)按问题选节；空间或动作难懂读 [scene-craft.md](references/writing/scene-craft.md)；问题明确后才补读 |
-| 对白同声、像在对条款、语体错位，或要成段改对白 | 写手读 [dialogue-craft.md](references/writing/dialogue-craft.md)，对上「吵架写成核对」就改眼前几句。编辑在润色节点确认问题成立后，走 [dialogue-rewrite-pipeline.md](references/review/dialogue-rewrite-pipeline.md)；`scripts/dialogue_audit.py <正文> --baseline <改前稿>` 用于第⑤步与第①步基线比较。`knowledge/` 不参与这几步 |
+| 对白只为过渡剧情、人物同声、像在对条款、语体错位，或要成段改对白 | 写手读 [dialogue-craft.md](references/writing/dialogue-craft.md)，按症状只改眼前几句。编辑在润色节点确认问题成立且需成段改写后，走 [dialogue-rewrite-pipeline.md](references/review/dialogue-rewrite-pipeline.md)；`scripts/dialogue_audit.py <正文> --baseline <改前稿>` 用于第⑤步与第①步基线比较。`knowledge/` 不参与这几步 |
 | 选文风、参考作者、提炼写法 | [style-system.md](references/writing/style-system.md)；建立个人声音或诊断AI味读prose-naturalization，不以检测分数决定文笔 |
 | 仿写、参考故事再创作 | [reference-adaptation.md](references/publishing/reference-adaptation.md)，使用 `reference_guard.py` 与 `story_overlap.py` 核查复用风险 |
 | 修订旧稿、自检或改乱了 | [fanqie-revision.md](references/fanqie/fanqie-revision.md)，先定问题与范围，再选择不改、小改或请示大改 |
