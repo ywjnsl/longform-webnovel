@@ -24,6 +24,24 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse(check(raw, maximum=10000)['ok'])
         self.assertFalse(check(raw, minimum=12000)['ok'])
 
+    def test_standalone_delivery_requires_same_bytes_but_draft_is_format_only(self):
+        raw = ('雨' * 10000 + '\n1、\n雨停了。').encode()
+        self.assertEqual(check(raw)['scope'], 'format-only')
+        self.assertTrue(check(raw)['ok'])
+        self.assertFalse(check(raw, delivery=True)['ok'])
+        digest = hashlib.sha256(raw).hexdigest()
+        result = check(raw, reviewed=digest, delivery=True)
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['scope'], 'format-and-version')
+        self.assertFalse(check(raw + b'\n', reviewed=digest, delivery=True)['ok'])
+
+    def test_stray_stop_is_a_located_warning_not_a_style_rule(self):
+        raw = ('书名\n' + '雨' * 10000 + '\n1、\n二十年了.\n“停了.”\n'
+               '值3.14。\n见example.com.\n话没说完...\n照片.jpg').encode()
+        result = check(raw, skip_title=True)
+        self.assertTrue(result['ok'])
+        self.assertEqual([w.split('：')[0] for w in result['warnings']], ['第4行', '第5行'])
+
     def test_format_errors_and_advisories(self):
         base = '灯' * 10000 + '\n'
         for invalid in ('1、', '2、\n章', '1、\n章\n1、\n章', '1、\n2、\n章',

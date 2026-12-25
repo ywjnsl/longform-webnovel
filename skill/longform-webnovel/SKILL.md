@@ -72,6 +72,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 | 选文风、参考作者、提炼写法 | [style-system.md](references/writing/style-system.md)；建立个人声音或诊断AI味读prose-naturalization，不以检测分数决定文笔 |
 | 仿写、参考故事再创作 | [reference-adaptation.md](references/publishing/reference-adaptation.md)，使用 `reference_guard.py` 与 `story_overlap.py` 核查复用风险 |
 | 修订旧稿、自检或改乱了 | [fanqie-revision.md](references/fanqie/fanqie-revision.md)，先定问题与范围，再选择不改、小改或请示大改 |
+| 短故事分类、标签或投稿简介 | 依据当前稿件，按[短故事交稿信息](references/publishing/publishing-package.md#短故事交稿信息)只答所问 |
 | 扫榜、市场、书名、封面 | [market-research.md](references/publishing/market-research.md)、[publishing-package.md](references/publishing/publishing-package.md)、[cover-typography.md](references/publishing/cover-typography.md) |
 | 发布数据与入口诊断 | [performance-feedback.md](references/publishing/performance-feedback.md)、[short-story-information-flow.md](references/fanqie/short-story-information-flow.md) |
 
@@ -83,7 +84,9 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 **长篇连载**：大兑现或阶段收束时按[长篇阶段回看](references/review/review-system.md#长篇阶段回看)连读这段事件；久未登场的配角回来时检查他自己的处境。不把连读判断变成每章的写作任务。
 
-**番茄短故事整篇交付**（含独立正稿）：构思前按[短故事避重](references/workflow/task-workflows.md#短故事避重)核对可用旧作。写时服从人物，审时放下创作意图。交付前必须对最终全文执行[短故事交稿复核](references/review/story-read.md#短故事交稿复核)，先实际顺读，再反查人物关系、事实和收尾，最后核对交付文件。轻流程省管理文件，不省通读；只做字数标点检查不能称为已审稿。局部试写、只看构思不要求全文。
+**番茄短故事整篇交付**（含独立正稿）：构思前按[短故事避重](references/workflow/task-workflows.md#短故事避重)核对可用旧作。写时服从人物，审时放下创作意图。交付前必须对最终全文执行[短故事交稿复核](references/review/story-read.md#短故事交稿复核)，先实际顺读，再反查人物关系、事实和收尾，最后核对交付文件。独立整篇交稿用 `--delivery` 核对读前版本。轻流程省管理文件，不省通读；格式与版本通过不能替代对主线结果的核实。局部试写、只看构思不要求全文。
+
+番茄短故事整篇交稿默认给完整正文文件，并在正文外附[短故事交稿信息](references/publishing/publishing-package.md#短故事交稿信息)：标题、主分类与备选、推荐标签、一句话卖点、投稿简介和正文有效字数。用户只要正文时省略附加信息。
 
 自然化只修有原文证据和读者代价的问题。保留必要心理、背景与叙述口气；允许原稿检查通过。语言改写记录前后字数，低于改前90%时复核有效内容是否损失；比例不决定采用或恢复，误删才从原稿恢复。朱雀逐段标红时冻结未标红段；作者确认当前版本后停止自然化循环。
 
