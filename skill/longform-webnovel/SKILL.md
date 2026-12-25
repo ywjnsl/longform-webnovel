@@ -19,6 +19,8 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 审读或复盘（包括只有正文的稿件）先[顺读，再回查](references/review/story-read.md)，其余准备放在阅读记录之后。长篇沿用[正文初读](references/review/review-system.md#长篇初读)。
 
+**旧稿先审后改**：按[旧稿审查范围](references/review/story-read.md#旧稿审查范围)区分定向修改、全面审稿和深度审改。全面审查先读完约定范围，再决定改哪里。读者能自己发现的，不替他讲破；修好一处不代表其余都审过。
+
 **经验读写**：新作策划、试写、续写、改稿和复盘都先读[共享创作经验](references/writing/shared-experience.md)的使用边界与作者偏好，按问题选读笔记。涉及旧稿时放在正文初读之后、动笔之前。工作区若有 `创作稿/创作经验.md` 再核对私人偏好，接续时按需看本作同版 `复盘.md`。同一会话连续写同一作品且资料未变可沿用；换会话或资料变化时重读。经验可以一条不用，不能覆盖本作事实、作者决定和既有声音，也不替代逐章前情回查。
 
 改写对读、作者反馈、扫榜拆书或发布复盘有新发现时，按[经验回写](references/publishing/performance-feedback.md#每次复盘后怎样更新共享经验)区分可共享的写法与私人假设。没有新发现不写，不给作者增加逐章汇报。
@@ -34,13 +36,13 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 - **不得凑字数**：不足就继续写人物正在做的事，不补语气词、孤字或重复收尾。切前读原稿，切后分别看前片和工作尾稿，碎行不准带入下一章。定稿后按[接缝复核](references/workflow/task-workflows.md#接缝复核)并读前章末与本章首各300有效字，用两处引文和具体判断确认。工具能拦文本残片，不能代替判断剧情是否接得上。
 - 尊重作者确认的故事合同、篇幅模式、人物选择、叙述权限与个人声音。参考作品只提炼可迁移手法，不搬专名、剧情链或标志性表达。
 - `serial` 与 `novella` 以事件为写作单位：先明确接下去发生的这一件事，连续写并实测字数，到约2500个有效字在已写文本中切下一章。2500是切分阈值，不是“写一章约2500字”的创作目标；不预分每章的剧情、拍数或收尾。切点可以在同一场面中途，下一章从断处接续；标题按切出的内容后定。不把细纲逐条扩写成段落。
-- 番茄短故事按 [length-modes.md](references/workflow/length-modes.md) 约定目标字数、起草方式、兑现和收尾；长篇按卷规划，[大兑现后从它改变的局面接着写](references/story/continuation-engine.md)；短中篇按 [全书终点与阶段](references/workflow/novella.md) 倒查中段和副线。
+- 番茄短故事整篇下限 8000 个有效字，默认目标 10000；达到下限且故事完整时，不为凑默认字数续写。作者另定的更高下限照办。按 [length-modes.md](references/workflow/length-modes.md) 约定目标字数、起草方式、兑现和收尾；长篇按卷规划，[大兑现后从它改变的局面接着写](references/story/continuation-engine.md)；短中篇按 [全书终点与阶段](references/workflow/novella.md) 倒查中段和副线。
 - 角色是项目内 `cast/{id}/` skill。筹备先对齐正史、角色意图与法则裁定；正文之后才抽取事实更新状态，计划与推断不能提前写成正史。
 - 允许人物没想明白、感受矛盾、关系暂不变化。推进可以跨章落定，不为每场补成长、误判、损失、回报或主题总结。
 - 规则交涉与职业场面保留会改变人物选择的细节，叙述重心由题材和故事合同决定。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**（本地交稿约定，不是平台明令禁用）：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
-- 正文把判断写成当场看得见的证据。长篇也可由直接感受和讲述者的口气给出依据。套词清零不算过关：节拍器、母题磨钝、兑现落点和人物腔调仍要改。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白像在递话、同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：从最想讲的瞬间和这个人独有的口气入手。第一场让选择有下文，试读给一次独立回报，结局答完主问题。中段不强压低谷，结尾不强迫人物想通。改稿保护有趣的闲笔和偏爱，具体阻碍阅读才改。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
+- 叙述、心理、场景和对白都能让故事成立。先顺读，确有阅读损失再选改法，不按词表、句长或检测分数塑造文风。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白像在递话、同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：从最想讲的瞬间和这个人独有的口气入手。试读看读者为什么愿意继续，结局兑现主承诺。中段不强压低谷，结尾不强迫人物想通。改稿保护有趣的闲笔和偏爱，具体阻碍阅读才改。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
@@ -75,7 +77,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 | 对白只为过渡剧情、人物同声、像在对条款、语体错位，或要成段改对白 | 写手读 [dialogue-craft.md](references/writing/dialogue-craft.md)，按症状只改眼前几句。编辑在润色节点确认问题成立且需成段改写后，走 [dialogue-rewrite-pipeline.md](references/review/dialogue-rewrite-pipeline.md)；`scripts/dialogue_audit.py <正文> --baseline <改前稿>` 用于第⑤步与第①步基线比较。`knowledge/` 不参与这几步 |
 | 选文风、参考作者、提炼写法 | [style-system.md](references/writing/style-system.md)；建立个人声音或诊断AI味读prose-naturalization，不以检测分数决定文笔 |
 | 仿写、参考故事再创作 | [reference-adaptation.md](references/publishing/reference-adaptation.md)，使用 `reference_guard.py` 与 `story_overlap.py` 核查复用风险 |
-| 修订旧稿、自检或改乱了 | [fanqie-revision.md](references/fanqie/fanqie-revision.md)，先定问题与范围，再选择不改、小改或请示大改 |
+| 修订旧稿、自检或改乱了 | [fanqie-revision.md](references/fanqie/fanqie-revision.md)，按阅读损失决定保留、局改、重写场景或请示重构 |
 | 短故事分类、标签或投稿简介 | 依据当前稿件，按[短故事交稿信息](references/publishing/publishing-package.md#短故事交稿信息)只答所问 |
 | 扫榜、市场、书名、封面 | [market-research.md](references/publishing/market-research.md)、[publishing-package.md](references/publishing/publishing-package.md)、[cover-typography.md](references/publishing/cover-typography.md) |
 | 发布数据与入口诊断 | [performance-feedback.md](references/publishing/performance-feedback.md)、[short-story-information-flow.md](references/fanqie/short-story-information-flow.md) |
@@ -88,7 +90,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 ## 编辑与交付边界
 
-**长篇连载**：大兑现或阶段收束时按[长篇阶段回看](references/review/review-system.md#长篇阶段回看)连读这段事件，区分作品自然转向与无意丢失原有吸引力；久未登场的配角回来时检查他自己的处境。不把连读判断变成每章的写作任务。
+**长篇连载**：大兑现或阶段收束时按[长篇阶段回看](references/review/review-system.md#长篇阶段回看)连读这段事件，区分自然转向与无意丢失原有吸引力。跨过较长篇幅或出现中期疲软时，合并做[长跨度复盘](references/review/review-system.md#长跨度复盘)，不按字数停笔。久未登场的配角回来时检查他自己的处境。
 
 **番茄短故事整篇交付**（含独立正稿）：构思前按[短故事避重](references/workflow/task-workflows.md#短故事避重)核对可用旧作。写时服从人物，审时放下创作意图。交付前必须对最终全文执行[短故事交稿复核](references/review/story-read.md#短故事交稿复核)，先实际顺读，再反查人物关系、事实和收尾，最后核对交付文件。独立整篇交稿用 `--delivery` 核对读前版本。轻流程省管理文件，不省通读；格式与版本通过不能替代对主线结果的核实。局部试写、只看构思不要求全文。
 

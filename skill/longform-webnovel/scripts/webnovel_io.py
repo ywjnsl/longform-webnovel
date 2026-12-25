@@ -17,6 +17,8 @@ from pathlib import Path
 CURRENT_PROJECT_SCHEMA = 8
 CURRENT_REWARD_SCHEMA = 2
 CURRENT_CAST_SCHEMA = 1
+SHORT_STORY_MIN_CHARS = 8000
+SHORT_STORY_DEFAULT_TARGET = 10000
 VALID_STORY_MODES = {"serial", "fanqie-short-story", "novella"}
 FINITE_STORY_MODES = {"fanqie-short-story", "novella"}
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -191,8 +193,11 @@ def novella_stages() -> list[dict]:
     ]
 
 
+REQUIRED_CONTENT_MILESTONES = frozenset({"climax"})
+
+
 def short_story_payoffs(target_chars: int) -> list[tuple[str, float, str, str]]:
-    """Ordered manuscript milestones, independent of chapter storage."""
+    """Suggested reading positions; only REQUIRED_CONTENT_MILESTONES gate content-mode completion."""
     payoffs = [
         ("preview", 0.25, "试读回报", "small"),
         ("midpoint", 0.50, "中段进展", "small"),

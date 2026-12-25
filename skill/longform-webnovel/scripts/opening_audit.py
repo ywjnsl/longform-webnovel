@@ -59,11 +59,8 @@ def audit(text: str, window: int = 300) -> dict[str, object]:
         "segments": segments,
         "openingText": opening,
         "reviewQuestions": [
-            "谁遇到了什么正在发生的事件或压力？",
-            "主角在前300字内主动做了什么？",
-            "这个选择会失去什么具体的人、钱、身份、机会、时间或关系？",
-            "读者接下来等待哪个能由后文回答的问题？",
-            "标题承诺的人物关系、事件或独特物件是否已经在正文运行？",
+            "读到这里还愿意继续吗？哪一句让我留下，或让我想跳过？",
+            "连着下文读，开头引起的兴趣有没有延续？",
         ],
         "note": "Metrics and excerpts support editorial review; they do not score story quality or predict traffic.",
     }

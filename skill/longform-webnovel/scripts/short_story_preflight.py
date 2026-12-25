@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 
-from webnovel_io import SECTION_MARK_LINE_RE, content_char_count
+from webnovel_io import SECTION_MARK_LINE_RE, SHORT_STORY_MIN_CHARS, content_char_count
 
 
 MARKERS = re.compile(r'^\s*(?:```|#{1,6}\s|(?:作者备注|写作提示|审稿意见|待补|TODO)[:：]|【(?:待补|待写|此处插入))')
@@ -17,11 +17,11 @@ ASCII_STOP = re.compile(r'[\u3400-\u9fff]\.(?=[”’）】]*$)')
 CLOSING = {'”': '“', '’': '‘'}
 
 
-def check(raw: bytes, minimum: int = 10000, maximum: int | None = None,
+def check(raw: bytes, minimum: int = SHORT_STORY_MIN_CHARS, maximum: int | None = None,
           skip_title: bool = False, reviewed: str | None = None, *,
           delivery: bool = False) -> dict:
-    if minimum < 10000 or (maximum is not None and maximum < minimum):
-        raise ValueError('最低有效字数不得低于 10000，且上限不小于下限')
+    if minimum < SHORT_STORY_MIN_CHARS or (maximum is not None and maximum < minimum):
+        raise ValueError(f'最低有效字数不得低于 {SHORT_STORY_MIN_CHARS}，且上限不小于下限')
     digest = hashlib.sha256(raw).hexdigest()
     errors, warnings = [], []
     if delivery and reviewed is None:
@@ -90,7 +90,7 @@ def check(raw: bytes, minimum: int = 10000, maximum: int | None = None,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file', type=Path)
-    parser.add_argument('--min', type=int, default=10000)
+    parser.add_argument('--min', type=int, default=SHORT_STORY_MIN_CHARS, help='最低有效字数（默认 %(default)s）')
     parser.add_argument('--max', type=int)
     parser.add_argument('--skip-title', action='store_true', help='Exclude a standalone title on line 1')
     parser.add_argument('--delivery', action='store_true', help='Require a pre-read digest for standalone delivery')

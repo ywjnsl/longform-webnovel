@@ -61,6 +61,44 @@ class StoryMemoryTests(unittest.TestCase):
         self.assertIn('第3章',sm.reading(self.root));self.assertNotIn('第2章',sm.reading(self.root))
         with self.assertRaises(ValueError):sm.reading(self.root,8)
 
+    def test_personal_memories_keep_their_owner_and_are_not_quotes(self):
+        self.put('cast/sister/state.json', dict(id='sister', memory=[
+            dict(chapter=1, event='以为他不要铜铃了'), dict(chapter=7, event='想把铃还回去'),
+            '旧记录没有章号', dict(chapter=8, event='尚未发生的重逢')]))
+        self.put('cast/guest/state.json', dict(id='guest', name='老七', memory=[
+            dict(chapter=1, event='认定她借了就不还')]))
+        self.prepare(cast=['guest'])
+        text = (sm.folder(self.root)/'brief.md').read_text('utf8')
+        sister = text.split('](../../cast/sister/state.json)', 1)[1].split('\n##', 1)[0]
+        guest = text.split('](../../cast/guest/state.json)', 1)[1].split('\n##', 1)[0]
+        self.assertIn('非正文引文', sister)
+        self.assertIn('第1章《旧城》', sister)
+        self.assertIn('想把铃还回去', sister)
+        self.assertNotIn('认定她借了就不还', sister)
+        self.assertIn('认定她借了就不还', guest)
+        self.assertNotIn('以为他不要铜铃了', guest)
+        self.assertNotIn('尚未发生的重逢', text)
+        self.assertNotIn('旧记录没有章号', text)
+        with self.assertRaises(ValueError):
+            sm.confirm(self.root, '两人对旧事看法不同', '你听见了吗', 1, '以为他不要铜铃了')
+        self.confirm()
+        sm.require_context(self.root, 8, ['sister', 'guest'])
+
+    def test_memory_priority_uses_source_order_not_list_order(self):
+        items = [dict(chapter=4, event='第四扇窗'), dict(chapter=3, event='第三扇窗')]
+        for memory in (items, list(reversed(items)), [items[0]] * 5 + items[1:]):
+            self.put('cast/guest/state.json', dict(id='guest', name='老七', memory=memory))
+            result = self.prepare(cast=['guest'], recent=3)
+            self.assertLess(result['related'].index(3), result['related'].index(4))
+        self.assertEqual(self.prepare(cast=['guest'], recent=3, include=[4], limit=1)['related'], [4])
+        text = (sm.folder(self.root)/'brief.md').read_text('utf8')
+        self.assertNotIn('第三扇窗', text)
+        self.assertEqual(text.count('第四扇窗'), 1)
+
+    def test_unsourced_memories_do_not_create_chapter_links(self):
+        card = dict(memory=['旧事', {}, dict(chapter=True), dict(chapter=[]), dict(chapter=8)])
+        self.assertEqual(sm.sourced_memories(card, {1: {}, 2: {}}), {})
+
     def test_focus_and_manual_inclusion(self):
         self.assertEqual(self.prepare(recent=3,focus=['第4扇窗'],limit=1)['related'],[4])
         self.assertEqual(self.prepare(recent=3,include=[3],limit=1)['related'],[3])

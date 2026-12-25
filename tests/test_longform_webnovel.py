@@ -422,14 +422,14 @@ def test_short_story_mode(base: Path) -> None:
         "--mode",
         "fanqie-short-story",
         "--target-total-chars",
-        "10000",
+        "8000",
         "--sections",
         "5",
     )
     index = read_json(project / "project.json")
     assert index["storyMode"] == "fanqie-short-story"
     assert index["shortStory"] == {
-        "targetTotalChars": 10000,
+        "targetTotalChars": 8000,
         "plannedSections": 5,
         "status": "planning",
         "endingType": "closed",
@@ -465,20 +465,20 @@ def test_short_story_mode(base: Path) -> None:
         "--mode",
         "fanqie-short-story",
         "--target-total-chars",
-        "8000",
+        "7999",
         expect=1,
     )
-    assert "at least 10000" in refused.stderr
+    assert "at least 8000" in refused.stderr
 
     index = read_json(project / "project.json")
     index["shortStory"]["targetTotalChars"] = 15000
     write_json(project / "project.json", index)
     longer = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--json").stdout)
     assert any("中段再兑现" in row["role"] for row in longer["chapters"])
-    index["shortStory"]["targetTotalChars"] = 8000
+    index["shortStory"]["targetTotalChars"] = 7999
     write_json(project / "project.json", index)
     too_small = json.loads(run(sys.executable, str(SCRIPTS / "validate_project.py"), str(project), expect=1).stdout)
-    assert any("at least 10000" in error for error in too_small["errors"])
+    assert any("at least 8000" in error for error in too_small["errors"])
     index["shortStory"]["targetTotalChars"] = 10000
     write_json(project / "project.json", index)
 
@@ -507,16 +507,25 @@ def test_content_based_short_story(base: Path) -> None:
     body = "甲" * 2500 + excerpt[0] + "乙" * 2490 + excerpt[1] + "丙" * 2990 + excerpt[2] + "丁" * 1005 + "戊" * 1005
     late = "甲" * 1800 + excerpt[0] + "乙" * 5400 + excerpt[1] + "丙" * 2800 + excerpt[2]
     variants = {"single": [body], "split": [body[:6000], body[6000:9000], body[9000:]], "late": [late]}
+    edge = "甲" * 1990 + excerpt[0] + "乙" * 1990 + excerpt[1] + "丙" * 2380 + excerpt[2]
+    edge += "丁" * (8000 - content_chars(edge))
+    variants.update(minimum=[edge], default_target=[edge], below=[edge[:-1]], reveal=[late])
     for name, sections in variants.items():
         project = base / f"content-story-{name}"
         stage = base / "content-stage"
         initialize(project, "章数由正文决定", mode="fanqie-short-story")
         index = read_json(project / "project.json")
+        assert index["shortStory"]["targetTotalChars"] == 10000
+        if name in ("minimum", "below"):
+            index["shortStory"]["targetTotalChars"] = 8000
+            write_json(project / "project.json", index)
         assert index["shortStory"]["anchorMode"] == "content" and "plannedSections" not in index["shortStory"]
         plan = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--write", "--json").stdout)
         assert plan["timing"] == "reference-only"
+        assert [m["milestone"] for m in plan["milestones"] if m["required"]] == ["climax"]
         assert [item["milestone"] for item in plan["milestones"]] == ["preview", "midpoint", "climax"]
-        assert [item["targetChars"] for item in plan["milestones"]] == [2500, 5000, 8000]
+        expected = [2000, 4000, 6400] if name in ("minimum", "below") else [2500, 5000, 8000]
+        assert [item["targetChars"] for item in plan["milestones"]] == expected
         assert plan["added"] == 0 and not read_json(project / "state/rewards.json")["beats"]
         # Fulfil the contract and create the final evidence on the actual prose.
         (project / "planning/series-map.md").write_text("人物归宿与伏笔收回已约定。")
@@ -526,7 +535,7 @@ def test_content_based_short_story(base: Path) -> None:
             candidate = read_json(stage / "project.json")
             ledger = read_json(stage / "state/rewards.json")
             for item, quote in zip(plan["milestones"], excerpt):
-                if quote in part:
+                if quote in part and (name != "reveal" or item["required"]):
                     beat = make_beat(chapter, item["level"], item["milestone"], "追回证据", evidence=quote)
                     if name == "late" and item["milestone"] == "climax":
                         beat["cost"] = ""
@@ -547,9 +556,21 @@ def test_content_based_short_story(base: Path) -> None:
                               "characterConsequences", "titleResonance", "endingBoundary")},
                     "resolution": "最后一句完成主回报。" if name == "late" else "终局后只写人物归宿，本段没有新的重大兑现。",
                 })
+                if name == "below":
+                    assert "7999 characters, below the 8000 character minimum" in commit(project, stage, expect=1)["error"]
+                    continue
                 missing = dict(ledger, beats=ledger["beats"][:-1])
                 write_json(stage / "state/rewards.json", missing)
                 assert "delivered climax" in commit(project, stage, expect=1)["error"]
+                if name == "reveal":
+                    end, = ledger["beats"]
+                    for change, message in [
+                        ({"evidence": []}, "evidence"),
+                        ({"evidence": ["甲" * 8]}, "unique first evidence"),
+                        ({"level": "small"}, "requires a delivered major reward"),
+                    ]:
+                        write_json(stage / "state/rewards.json", dict(ledger, beats=[dict(end, **change)]))
+                        assert message in commit(project, stage, expect=1)["error"]
                 if name == "late":
                     preview, middle, end = ledger["beats"]
                     swapped = [dict(preview, evidence=middle["evidence"]), dict(middle, evidence=preview["evidence"]), end]
@@ -558,11 +579,17 @@ def test_content_based_short_story(base: Path) -> None:
                 write_json(stage / "state/rewards.json", ledger)
             report = commit(project, stage)
             assert report["ok"] and not any("planned near" in w for w in report["warnings"])
-        # The longer contract requires a separate payoff before the climax.
+        if name == "below":
+            continue
+        # A larger budget suggests an extra reading point, not a mandatory event.
         candidate["shortStory"]["targetTotalChars"] = 15000
         write_json(project / "project.json", candidate)
-        errors = json.loads(run(sys.executable, str(SCRIPTS / "validate_project.py"), str(project), expect=1).stdout)["errors"]
-        assert any("second-payoff" in error for error in errors)
+        assert json.loads(run(sys.executable, str(SCRIPTS / "validate_project.py"), str(project)).stdout)["ok"]
+        if name == "reveal":
+            longer = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--json").stdout)
+            assert {m["milestone"]: m["required"] for m in longer["milestones"]} == {
+                "preview": False, "midpoint": False, "second-payoff": False, "climax": True,
+            }
 
 
 def test_revise_earlier_chapter(base: Path) -> None:
@@ -1368,6 +1395,10 @@ def test_opening_audit(base: Path) -> None:
     assert [segment["range"] for segment in result["segments"]] == ["1-100", "101-200", "201-300"]
     assert read_json(output)["openingText"] == result["openingText"]
     assert "predict traffic" in result["note"]
+    shorter = json.loads(run(sys.executable, str(SCRIPTS / "opening_audit.py"), str(chapter), "--window", "200").stdout)
+    assert shorter["openingContentChars"] == 200
+    assert shorter["reviewQuestions"] == result["reviewQuestions"]
+    assert not any("300字" in question for question in shorter["reviewQuestions"])
 
 
 def test_prose_lint(base: Path) -> None:
@@ -1898,20 +1929,17 @@ def test_commit_validation_and_restore(base: Path) -> None:
     prepare_stage(project, stage, 4)
     commit(project, stage)
     five = make_beat(5, "major", "institutional-block", "rule-reversal")
-    prepare_stage(project, stage, 5, dict(five, cost=""))
+    prepare_stage(project, stage, 5, dict(five, cost="待填写"))
     assert "concrete cost" in commit(project, stage, expect=1)["error"]
-    prepare_stage(project, stage, 5, five)
+    prepare_stage(project, stage, 5, dict(five, cost="", stateDeltas=[]))
+    assert "stateDeltas" in commit(project, stage, expect=1)["error"]
+    prepare_stage(project, stage, 5, dict(five, cost="", stateDeltas=["主角取回了失去的名额"]))
     commit(project, stage)
 
     repeated_six = make_beat(6, "small", "public-doubt", "evidence-reveal")
     prepare_stage(project, stage, 6, repeated_six)
-    rejected = commit(project, stage, expect=1)
-    assert "repeat the same conflictType + solutionType + rewardType pattern" in rejected["error"]
-    assert read_json(project / "project.json")["lastCommittedChapter"] == 5
-
-    six = make_beat(6, "small", "resource-shortage", "alliance-trade")
-    prepare_stage(project, stage, 6, six)
-    commit(project, stage)
+    repeated = commit(project, stage)
+    assert any("repeat the same conflictType + solutionType + rewardType pattern" in w for w in repeated["warnings"])
     prepare_stage(project, stage, 7)
     commit(project, stage)
     prepare_stage(project, stage, 8)

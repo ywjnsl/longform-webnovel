@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from webnovel_io import (
+    SHORT_STORY_MIN_CHARS,
     CURRENT_PROJECT_SCHEMA,
     backup_files,
     blank_beat,
@@ -16,6 +17,7 @@ from webnovel_io import (
     finite_story_settings,
     novella_stages,
     short_story_anchors,
+    REQUIRED_CONTENT_MILESTONES,
     short_story_payoffs,
     story_mode,
     write_json_atomic,
@@ -69,10 +71,11 @@ def main() -> int:
     if short_settings.get("anchorMode") == "content":
         if args.count is not None or args.start is not None:
             raise SystemExit("Content-based short stories do not use section numbers")
-        if not isinstance(short_target, int) or short_target < 10000:
-            raise SystemExit("Content-based short stories need a target of at least 10000")
+        if not isinstance(short_target, int) or short_target < SHORT_STORY_MIN_CHARS:
+            raise SystemExit(f"Content-based short stories need a target of at least {SHORT_STORY_MIN_CHARS}")
         milestones = [
-            {"milestone": key, "role": role, "targetChars": round(short_target * ratio), "level": level}
+            {"milestone": key, "role": role, "targetChars": round(short_target * ratio), "level": level,
+             "required": key in REQUIRED_CONTENT_MILESTONES}
             for key, ratio, role, level in short_story_payoffs(short_target)
         ]
         if args.as_json:
@@ -81,8 +84,9 @@ def main() -> int:
         else:
             print("短故事回读参考（字数仅供定位，按正文实际发生处记证据）：")
             for item in milestones:
-                print(f"约 {item['targetChars']} 字：{item['role']}（{item['milestone']}）")
-            print("中段可以逐渐加深，主回报可以落在最后一句。")
+                requirement = "必记" if item["required"] else "可选"
+                print(f"约 {item['targetChars']} 字：{item['role']}（{item['milestone']}，{requirement}）")
+            print("主回报可以落在最后一句；不为可选位置另造事件。")
         return 0
     default_count = 15 if mode == "serial" else short_settings.get("plannedSections", 5)
     count = args.count if args.count is not None else default_count
@@ -149,7 +153,7 @@ def main() -> int:
     elif mode == "serial":
         small = spine_cadence["smallEverySpineSegments"]
         major = spine_cadence["majorEverySpineSegments"]
-        print(f"贯穿线段序：大约每 {small} 段一次小兑现，每 {major} 段一次大兑现。")
+        print(f"贯穿线回读参考：小兑现约 {small} 段，大兑现约 {major} 段，不是最低频率。")
         print("支流不计入段序，除非该段付的是贯穿线的账。不按章号预排情节或兑现。")
         if args.write:
             print("\nAdded 0 reward anchor(s). Future chapter numbers were left unassigned.")

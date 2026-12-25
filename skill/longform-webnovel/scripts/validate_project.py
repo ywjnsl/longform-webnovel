@@ -13,6 +13,7 @@ from pathlib import Path
 from market_brief import validate_snapshot
 from publishing_package import analyze_title
 from webnovel_io import (
+    SHORT_STORY_MIN_CHARS,
     CHAPTER_MD_RE,
     CHAPTER_TXT_RE,
     CURRENT_CAST_SCHEMA,
@@ -23,6 +24,7 @@ from webnovel_io import (
     content_char_count,
     finite_story_settings,
     short_story_anchors,
+    REQUIRED_CONTENT_MILESTONES,
     short_story_payoffs,
     strip_markdown,
     story_mode,
@@ -1208,7 +1210,7 @@ def validate_content_payoffs(
     complete: bool, errors: list[str],
 ) -> None:
     milestones = short_story_payoffs(target)
-    required = {key: level for key, _, _, level in milestones}
+    levels = {key: level for key, _, _, level in milestones}
     offsets = {}
     offset = 0
     for chapter, path in sorted(chapter_files.items()):
@@ -1221,10 +1223,10 @@ def validate_content_payoffs(
         if not isinstance(beat, dict) or beat.get("status") != "delivered" or "milestone" not in beat:
             continue
         key = beat["milestone"]
-        if not isinstance(key, str) or key not in required or key in positions:
+        if not isinstance(key, str) or key not in levels or key in positions:
             errors.append(f"Unknown or duplicate short-story milestone: {key}")
             continue
-        if required[key] == "major" and beat.get("level") != "major":
+        if levels[key] == "major" and beat.get("level") != "major":
             errors.append("Short-story climax requires a delivered major reward")
         chapter = beat.get("chapter")
         evidence = beat.get("evidence")
@@ -1240,7 +1242,7 @@ def validate_content_payoffs(
     previous = -1
     for key, _, _, _ in milestones:
         if key not in positions:
-            if complete:
+            if complete and key in REQUIRED_CONTENT_MILESTONES:
                 errors.append(f"Completed short story needs a delivered {key} milestone")
             continue
         position = positions[key]
@@ -1293,9 +1295,9 @@ def main() -> int:
             short_story = {}
         target_total = short_story.get("targetTotalChars")
         if target_total is not None and (
-            not isinstance(target_total, int) or isinstance(target_total, bool) or target_total < 10000
+            not isinstance(target_total, int) or isinstance(target_total, bool) or target_total < SHORT_STORY_MIN_CHARS
         ):
-            errors.append("shortStory.targetTotalChars must be null or an integer of at least 10000")
+            errors.append(f"shortStory.targetTotalChars must be null or an integer of at least {SHORT_STORY_MIN_CHARS}")
         anchor_mode = short_story.get("anchorMode", "sections")
         if anchor_mode not in ("content", "sections"):
             errors.append("shortStory.anchorMode must be content or sections")
@@ -1492,9 +1494,9 @@ def main() -> int:
                 errors.append("Committed short-story sections exceed shortStory.plannedSections")
             if not content_anchors and short_status == "complete" and committed != planned_sections:
                 errors.append("Completed short story must commit exactly shortStory.plannedSections sections")
-            if short_status == "complete" and isinstance(measured_total, int) and measured_total < 10000:
+            if short_status == "complete" and isinstance(measured_total, int) and measured_total < SHORT_STORY_MIN_CHARS:
                 errors.append(
-                    f"Completed short story contains {measured_total} characters, below the 10000 character minimum"
+                    f"Completed short story contains {measured_total} characters, below the {SHORT_STORY_MIN_CHARS} character minimum"
                 )
         elif mode == "novella":
             if short_status == "planning" and committed > 0:
@@ -1681,20 +1683,18 @@ def main() -> int:
             elif chapter_text is not None and snippet not in chapter_text:
                 errors.append(f"Delivered reward beat {chapter} evidence is not an exact chapter substring: {snippet!r}")
 
-        minimum_deltas = 2 if level == "major" else 1
         deltas = validate_string_list(
             beat.get("stateDeltas"),
             f"Delivered {level} reward beat {chapter} stateDeltas",
             errors,
-            minimum=minimum_deltas,
+            minimum=1,
         )
         for delta in deltas:
             if not is_concrete(delta):
                 errors.append(f"Delivered reward beat {chapter} has a non-concrete state delta: {delta!r}")
-        # A short story can fulfil its promise without inventing a new loss.
+        # A real consequence may be a gain alone, regardless of story mode.
         cost = beat.get("cost")
-        cost_optional = mode == "fanqie-short-story" and cost in (None, "")
-        if level == "major" and not cost_optional and not is_concrete(cost):
+        if level == "major" and cost not in (None, "") and not is_concrete(cost):
             errors.append(f"Delivered major reward beat {chapter} needs a concrete cost")
 
         source_ids = validate_string_list(beat.get("sourceThreadIds"), f"Delivered reward beat {chapter} sourceThreadIds", errors)
@@ -1714,7 +1714,7 @@ def main() -> int:
         sequence.sort(key=lambda item: item[0])
         for previous, current in zip(sequence, sequence[1:]):
             if previous[1:] == current[1:]:
-                errors.append(
+                warnings.append(
                     f"Consecutive {level} reward beats {previous[0]} and {current[0]} repeat the same conflictType + solutionType + rewardType pattern"
                 )
         for first, second, third in zip(sequence, sequence[1:], sequence[2:]):
@@ -1737,7 +1737,7 @@ def main() -> int:
                 warnings.append(
                     f"Chapter {chapter} is a side stream and does not count toward the spine cadence; set paysSpine only when it pays the through-line"
                 )
-    elif content_anchors and isinstance(committed, int) and isinstance(target_total, int) and target_total >= 10000:
+    elif content_anchors and isinstance(committed, int) and isinstance(target_total, int) and target_total >= SHORT_STORY_MIN_CHARS:
         validate_content_payoffs(beats, chapter_files, target_total, committed, short_status == "complete", errors)
     elif mode == "fanqie-short-story" and isinstance(committed, int) and isinstance(planned_sections, int):
         anchors = short_story_anchors(

@@ -2,7 +2,7 @@
 
 ## 贯穿线段序
 
-本节仅适用于 `serial`。兑现按贯穿线已经推进的段数计算，不按全书章号。`fanqie-short-story` 不执行这段序，改按 [length-modes.md](../workflow/length-modes.md) 的全文比例结构定位回报。
+本节仅适用于 `serial`。兑现按贯穿线已经推进的段数计算，不按全书章号。`fanqie-short-story` 不执行这段序，改按 [length-modes.md](../workflow/length-modes.md) 的正文证据定位回报。
 
 支流段不计入下面的段序，也不占用兑现位置。只有这段支流付的就是贯穿线上的那笔账时，才把这一段算进去，并在 beat 上写明 `paysSpine: true`。没有这句的支流兑现，只算支流自己的结果。
 
@@ -26,7 +26,7 @@
 | 14 | 高潮蓄力，锁定不可回避的选择 | 普通推进 |
 | 15 | 这一轮的大兑现，同时吸收小兑现职责 | `major` |
 
-采用上例时，段序数到 15 之后从头再计，仍然只数贯穿线。紧跟大兑现的那次小兑现优先交付战利品、认可、关系主动权或新情报，不连续安排同类高潮。大兑现的实际收益先交付，后续事件怎么由收益或代价长出来，按 [长期延伸与防注水](continuation-engine.md) 核对，不另设节拍。一卷的最后一段是贯穿线落地，由它交付本卷的大兑现。
+这张表示范一种快节奏排法，不要求循环。用[阶段回看](../review/review-system.md#长篇阶段回看)检查是否长时间让读者白等。本卷兑现后可留余波。
 
 `project.json.rewardCadence` 里的 `smallEvery: 3` 和 `majorEvery: 5` 表示贯穿线段序，不是文件章号。不要因为全书第 3 章或第 5 章到了，就把兑现挪到支流上。
 
@@ -58,20 +58,22 @@
 - `rewardType` 使用 `power`、`status`、`relationship`、`truth`、`resource`、`revenge`、`emotional`、`escape`、`achievement`、`other`；未完成计划可暂用 `unassigned`。
 - `setupChapters` 只列当前章之前真正承担铺垫功能的章节。
 - `evidence` 在兑现后保存正文中 6–120 字的原文片段；校验器会确认片段确实存在于对应章节。
-- `cost` 说明回报带来的代价、新责任或新约束。长篇与短中篇的 `major` 必须有具体代价。短故事有实际代价时如实记录，没有就留空，不额外安排损失。
-- `stateDeltas` 写具体结果，短故事也可记正文证实的认知或关系变化，不用空泛感受充数；`small` 至少一项，`major` 至少两项。
+- `cost` 只记实际发生的代价、责任或限制。没有时可省略或留空，已有规则确立的代价不能抹掉。
+- `stateDeltas` 至少一项具体结果，包括正文支持的所得、关系或认知变化。不为凑数另造损失。
 - `sourceThreadIds` 关联被推进、兑现或转化的剧情线。大爽点通常至少关联一条。
 - `conflictType` 与 `solutionType` 使用稳定、简短的描述，用于检测重复模式。
 
 ## 计划与兑现
 
-规划时先用 `plan_cadence.py` 核对贯穿线的兑现间隔。它不为未来章号预先写入兑现锚点。真正要兑现时，把这一章的 beat 写进 `state/rewards.json`。长篇普通推进、短故事非锚点分节也必须有推进或回报，但不必写入节拍账本。支流章的 beat 若 `lane` 为 `side` 且没有 `paysSpine: true`，不计入贯穿线段序。
+`plan_cadence.py` 提供回读参考，不预派剧情。只把实际发生的回报写进 `state/rewards.json`，不要求每章、每节都有独立推进。支流的 `lane` 为 `side` 且没有 `paysSpine: true` 时，不计入贯穿线段序。
 
 兑现后必须从最终正文提取证据，再把状态改成 `delivered`。不得先把账本写成已兑现，再去凑正文。
 
-新建短故事默认使用 `shortStory.anchorMode = "content"`。`plan_cadence.py --json` 中 `timing: "reference-only"` 表示 `targetChars` 只供回读定位。写后在已有 beat 上按正文顺序填写 `milestone`，依次为 `preview`（试读回报）、`midpoint`（中段进展）、`climax`（主回报）。目标不少于 15000 字时，在中段与主回报之间增加 `second-payoff`。`climax` 用 `major`，其余至少 `small`。`midpoint` 可记录读者第一次看懂某个细节、关系加深或事实翻转，不要求低谷。主回报可以落在最后一句，收束由全文终审检查。
+默认短故事 `shortStory.anchorMode = "content"`。`plan_cadence.py --json` 的 `timing: "reference-only"` 表示字数只供定位。**完结只必记主回报**（`milestone: "climax"`、`level: "major"`、`status: "delivered"`），可以在最后一句才成立。全文终审仍看前面为什么值得读、主承诺是否兑现。
 
-同一份正文文件可以有多条 beat。`chapter` 指向证据所在文件，`evidence[0]` 选在该文件正文中能唯一定位的逐字短引。校验器用前文累计有效字数和引文位置检查顺序，完结时检查节点是否齐全。不按偏离参考比例发出警告。没有 `anchorMode` 的旧项目及显式指定 `--sections N` 的项目继续按 `plannedSections` 映射和验收。
+有独立进展才选记 `preview`、`midpoint` 或目标不少于 15000 字时提示的 `second-payoff`。读者认出线索、理解加深或关系变化都可以，不把同一次揭晓拆成多项。程序返回的 `required` 区分必记与可选。
+
+同一正文文件可有多条 beat。对已记的兑现，`chapter` 指向所在文件，`evidence[0]` 是能在该文件正文中唯一定位的逐字短引。带 `milestone` 的兑现不得重复或倒序（`preview` → `midpoint` → `second-payoff` → `climax`，可跳过可选项）。没有 `anchorMode` 的旧项目及显式指定 `--sections N` 的项目仍按 `plannedSections` 映射和验收。
 
 ## 收益、支配与持续负担
 
@@ -83,13 +85,13 @@
 
 ## 释放与归属
 
-规划或核对一次兑现时，先回答四句。答不上来就改回报设计，不靠加一场旁观惊叹补强度：
+若读者觉得等来的结果不值，按需回查，不靠加一场旁观惊叹补强度：
 
 - 这个结果是不是承诺对象的选择挣来的？群像、导师、制度合作题材可以事先把高光许给别人；个人逆袭题材不能让路过的强者或机构无交换地收走。
 - 核心收益有没有被配角、巧合或上级无交换拿走？必须交出去时，要换到看得见的权力、保护、渠道或下一步行动权。
 - 这一拍有没有提前打光终局底牌：头号对手结案、终极身世揭完、金手指到顶、感情最终定局？阶段性胜利可以一战多得，但不能把后面的台阶用完。
 - 旧期待有没有付一点利息？新地图、新势力、新谜团不能用来逃避还没动的旧承诺。
 
-铺垫拉得越高，亮出底牌后的压制就要越清楚。亮了牌、对手毫无损失、主角再被无代价打回去，这次兑现失败。高潮后的下一章可以先交付战利品、认可或关系收益，不必立刻再加压。
+若承诺压倒性的胜利，却只写旁人惊叹就把收益抹掉，回查读者等的结果。不把压制对手当作所有题材的回报，也不要求得手后立刻再加压。
 
-连续两个同级爽点不得复用完全相同的 `conflictType + solutionType + rewardType`。连续三个同级爽点使用相同 `rewardType` 会触发疲劳警告。
+连续同级回报的 `conflictType + solutionType + rewardType` 相同，或连续三次同级 `rewardType` 相同，工具会提醒回读。若同一种做法在不同处境下读出了新意味，不为消除提示换标签或加冲突。

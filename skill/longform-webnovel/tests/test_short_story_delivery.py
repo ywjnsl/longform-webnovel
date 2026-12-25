@@ -14,6 +14,21 @@ from short_story_preflight import check
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_short_story_minimum_is_distinct_from_target(self):
+        raw = ('雨' * 7999 + '\n1、\n停。').encode()
+        self.assertTrue(check(raw, maximum=8000)['ok'])
+        self.assertFalse(check(('雨' * 7999).encode())['ok'])
+        self.assertFalse(check(raw, minimum=10000)['ok'])
+        with self.assertRaisesRegex(ValueError, '8000'):
+            check(raw, minimum=7999)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / '正文.txt'
+            path.write_bytes(raw)
+            result = subprocess.run([sys.executable, str(SCRIPTS / 'short_story_preflight.py'), str(path),
+                                     '--delivery', '--reviewed-sha256', hashlib.sha256(raw).hexdigest()],
+                                    text=True, capture_output=True, check=True)
+            self.assertEqual(json.loads(result.stdout)['contentChars'], 8000)
+
     def test_count_and_version(self):
         raw = ('\ufeff《书名》\r\n' + '雨' * 9996 + '\r\n1、\r\n“风‘雪’123 ABC。”').encode()
         digest = hashlib.sha256(raw).hexdigest()

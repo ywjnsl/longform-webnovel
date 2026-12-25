@@ -92,9 +92,9 @@
 
 `story-state.json` 只保存当前有效状态和最近变化，不复制整部小说。每项重要事实包含来源章号；推测必须标成 `uncertain`，不能伪装成正史。`canon/timeline.md` 只记推动故事的节点（时间/地点跳跃、伤势、钱与关键物变化），不记无信息量的过渡；写章前后按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 与法则库核对，避免战力、金钱、规则和人设对不上。
 
-长篇用 `project.json.rewardCadence` 保存贯穿线段序：`smallEvery: 3`、`majorEvery: 5`、`supercycle: 15`。这两个间隔只数贯穿线段，支流不计入，除非该段付的是贯穿线的账。不按文件章号强制第 3 章或第 5 章兑现。短故事保留该字段以兼容项目工具，但不执行这段序，改用全文比例结构锚点。改变模式或节拍属于故事合同级决定，必须由作者确认。
+长篇用 `project.json.rewardCadence` 保存贯穿线段序：`smallEvery: 3`、`majorEvery: 5`、`supercycle: 15`。这两个间隔只数贯穿线段，支流不计入，除非该段付的是贯穿线的账。不按文件章号强制第 3 章或第 5 章兑现。短故事保留该字段以兼容项目工具，但不执行这段序，默认按正文记录主回报，比例仅供回读。改变模式或节拍属于故事合同级决定，必须由作者确认。
 
-`rewards.json` 的完整结构和证据规则见 [reward-system.md](../story/reward-system.md)。长篇按贯穿线段序参考每 3 段 `small` 以上兑现、每 5 段 `major`，不按章号分配；短故事按正文先后记录试读回报、中段进展和主回报。目标不少于 15000 字时，在中段进展和主回报之间再记一次不同的回报。
+`rewards.json` 的结构和证据规则见 [reward-system.md](../story/reward-system.md)。长篇按贯穿线段序回看，不按章号分派。默认正文锚点短故事完结只必记 `climax`，其余节点可选；已记的兑现仍核对顺序和原文。
 
 `cast-arcs.json` 不复制人物正史。稳定人设放在 `characters.md`；当前弧光与关系变化按 [supporting-cast.md](../story/supporting-cast.md) 记录。迁移前旧章可标记为未审计，新章必须随章节快照同步。
 

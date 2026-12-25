@@ -227,6 +227,20 @@ def make_index(data, vocab):
     return index
 
 
+def sourced_memories(card, books):
+    """Group recollections by committed chapter, without treating them as evidence."""
+    by_chapter = {}
+    for item in card.get('memory') or []:
+        chapter = item.get('chapter') if isinstance(item, dict) else None
+        if type(chapter) is not int or chapter not in books:
+            continue
+        events = by_chapter.setdefault(chapter, [])
+        event = item.get('event')
+        if isinstance(event, str) and event.strip() and event not in events:
+            events.append(event)
+    return by_chapter
+
+
 def rank(data, index, request):
     vocab, posting = index['terms'], index['postings']
     last, books = data['last'], data['books']
@@ -256,11 +270,12 @@ def rank(data, index, request):
                     add(n, 9 if key.startswith('检索/') else 0.7, '档案提及'+vocab[key][0])
     for who in sorted(cast):
         card = data['cast'].get(who, {})
-        memory = [m for m in card.get('memory', []) if isinstance(m, dict) and m.get('chapter') in books]
-        for event in memory:
-            add(event['chapter'], 1.7, event.get('event') or who)
+        memory = sourced_memories(card, books)
         if memory:
-            add(memory[0]['chapter'], 2, '人物早期经历')
+            name = vocab['人物/'+who][0]
+            for chapter in memory:
+                add(chapter, 1.7, f'{name}的个人记忆')
+            add(min(memory), 2, '人物早期经历')
     for t in data['state']['threads'].get('threads', []):
         if t.get('status') in ('resolved','closed','abandoned'):
             continue
@@ -345,6 +360,7 @@ def render(data, index, request):
         entry.append('未检出带不确定措辞的记录，仍须核对人物见闻。')
     entry.append('## 人物知情范围与意图')
     arcs = {x['id']:x for x in state['cast-arcs'].get('characters', [])}
+    selected = set(recent) | {item['chapter'] for item in history}
     for who in cast:
         card = data['cast'].get(who)
         if card is None:
@@ -360,6 +376,10 @@ def render(data, index, request):
                 if key=='relationships' and isinstance(value, dict):
                     value = {index['terms'].get('人物/'+k,[k])[0]:v for k,v in value.items()}
                 parts.append(f'- {label}　{flatten(value)}')
+        memory = sourced_memories(card, books)
+        for n in sorted(selected.intersection(memory)):
+            if memory[n]:
+                parts.append(f'- 个人记忆（仅本人理解，非正文引文）　{source(n)}　{flatten(memory[n])}')
         if arcs.get(who,{}).get('privateConstraint'):
             parts.append('- 个人限制　'+flatten(arcs[who]['privateConstraint']))
         if not card.get('knownFacts'):
@@ -371,7 +391,6 @@ def render(data, index, request):
             latest = (t.get('history') or [{}])[-1]
             entry.append(f"- {t.get('question',t['id'])}　最近记录第{latest.get('chapter','?')}章　{latest.get('event','')}")
     entry.append('## 已兑现或已付出的代价')
-    selected = set(recent) | {x['chapter'] for x in history}
     for b in state['rewards'].get('beats', []):
         if b.get('status')=='delivered' and b.get('chapter') in selected:
             entry.append(f"- 第{b['chapter']}章　{b.get('payoff','')}　代价或限制　{b.get('cost','未记')}")

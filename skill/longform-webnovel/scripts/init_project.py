@@ -8,7 +8,10 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from webnovel_io import CURRENT_CAST_SCHEMA, CURRENT_PROJECT_SCHEMA, CURRENT_REWARD_SCHEMA, novella_stages
+from webnovel_io import (
+    CURRENT_CAST_SCHEMA, CURRENT_PROJECT_SCHEMA, CURRENT_REWARD_SCHEMA,
+    SHORT_STORY_DEFAULT_TARGET, SHORT_STORY_MIN_CHARS, novella_stages,
+)
 from webnovel_style import PRESETS, render_profile, render_unselected_profile
 
 
@@ -99,13 +102,13 @@ TEXT_FILES = {
 
 ## 本卷贯穿线
 
-一卷只有一条。用一句话写这条线，并写卷末谁的状态不可逆地变了。卷末结果只由这条线兑现。
+用一句话记本卷贯穿线和卷末应兑现的承诺。保留余波的空间。
 
 待确认。
 
 ## 支流与伏笔
 
-支流用来完善这条贯穿线，也可以为以后的主线留伏笔。每一段标明「贯穿」或「支流」。支流按一件事写，到约 2500 字切章，完结后才开下一段。伏笔记下埋下处、读者能看见的事实、回收卷（本卷或后卷）。
+支流可以交织，也可以只写相处和生活。暂离时留下接续点。真正的伏笔记下埋设处、读者能看见的事实和预计回收范围。
 
 待确认。
 
@@ -131,9 +134,9 @@ TEXT_FILES = {
 """,
     "planning/rolling-outline.md": """# 滚动章纲
 
-保持贯穿线接下来的转折可见。每一段先用一句话写它让哪件已有的事变得更难，或付清哪一笔旧账，并标明这一段是贯穿还是支流。支流不占章号；开写时写明它服务贯穿线的哪一处，或给哪条后卷主线留什么，以及当前卷的代价、信息或人选变了什么。动笔时不把这一句拆成场景拍，也不分配成每章约2500字的剧情；按 `references/writing/chapter-outline.md` 沿同一事件连续写并实测字数，接近 `targetChapterChars` 阈值就在完整句子或段落间切片，直到这段事完结。切章后沿用未完事件，不重设本章结局，标题按实际切片内容后定。支流完结后回到本卷贯穿线。卷的最后一段是贯穿线落地。滚动章纲不写台词，也不把未来每一章的情节填满。
+只细化近期事件，记住各线停在哪里、正在发生什么、何时算完结。用贯穿或支流定位，不预排章号和场景拍。按 `references/writing/chapter-outline.md` 连续写，接近 `targetChapterChars` 时实测切片，标题按实际内容后定。卷末核对主承诺，不自动写下一卷。
 
-兑现按贯穿线段序走：大约每三段一次小兑现，每五段一次大兑现。支流不占段序，除非这段付的是贯穿线的账。大兑现落地后，记谁的筹码、限制或关系变了；接下来的事件从这项后果生出来。
+兑现间隔仅供回读。支流不占段序，除非它兑现了贯穿线的承诺。记下真实改变的机会、限制或关系，没有代价不补。
 
 待规划。
 """,
@@ -174,13 +177,9 @@ SHORT_STORY_PLANNING_FILES = {
 
 先读前 200 字，再读到约 400 字。什么事让人想听下去？主角如何回应？
 
-## 试读回报
+## 试读与中段
 
-读者先得到了什么，接着还想等什么？小回报与最后的结果要有区别。
-
-## 中段进展
-
-和开头相比，读者现在多懂了什么，或更牵挂谁？可以逐渐加深。目标不少于 15000 字时，主回报前再给一次不同的回报。
+读者为什么愿意往下读？也许逐渐看懂一个人，也许更想知道真相。有独立进展再记，不为节点加戏。
 
 ## 主回报与收口
 
@@ -294,9 +293,9 @@ def main() -> int:
         raise SystemExit("--target-total-chars must be positive")
     if args.mode == "fanqie-short-story":
         if args.target_total_chars is None:
-            args.target_total_chars = 10000
-        elif args.target_total_chars < 10000:
-            raise SystemExit("--target-total-chars for fanqie-short-story must be at least 10000")
+            args.target_total_chars = SHORT_STORY_DEFAULT_TARGET
+        elif args.target_total_chars < SHORT_STORY_MIN_CHARS:
+            raise SystemExit(f"--target-total-chars for fanqie-short-story must be at least {SHORT_STORY_MIN_CHARS}")
     if args.sections is not None and not 1 <= args.sections <= 300:
         raise SystemExit("--sections must be between 1 and 300")
     if args.mode == "novella" and args.sections is not None:
