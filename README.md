@@ -66,7 +66,7 @@ python3 skill/longform-webnovel/scripts/init_project.py \
 
 ## 在多台电脑上用 Git 同步
 
-Git 管理写作工具与[共享创作经验](skill/longform-webnovel/references/writing/shared-experience.md)。即使没有历史聊天和私人稿件，新会话也能读到作者认可的写作取舍。每次复盘先把未验证的想法留在本地，有可复用的经验再按[发布后反馈](skill/longform-webnovel/references/publishing/performance-feedback.md)脱敏后更新仓库。不要提交 `创作稿/`、后台截图、原始数据、收益或私用压缩包。
+Git 管理写作工具与[共享创作经验](skill/longform-webnovel/references/writing/shared-experience.md)。新作先读作者偏好，旧作先读正文再看经验；笔记按需选用，不替代长篇的逐章前情回查。改写对读、作者反馈、扫榜拆书与发布复盘都可按[经验回写](skill/longform-webnovel/references/publishing/performance-feedback.md#每次复盘后怎样更新共享经验)脱敏整理，未经验证的表现假设留在本地。不要提交 `创作稿/`、后台截图、原始数据、收益或私用压缩包。
 
 首次在一台电脑上安装，准备好 Git 和 Python，推荐 Python 3.11。Windows 可以把 `python3` 换成 `py -3`。
 

@@ -1272,8 +1272,9 @@ def test_skill_sync(base: Path) -> None:
     package = repo / "skill/longform-webnovel"
     installed = home / "skills/longform-webnovel"
     shared = Path("references/writing/shared-experience.md")
-    (package / shared).parent.mkdir(parents=True)
-    for name in (shared, Path("SKILL.md")):
+    managed = (shared, Path("references/fanqie/fanqie-content-compliance.md"), Path("SKILL.md"))
+    for name in managed:
+        (package / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SCRIPTS.parent / name, package / name)
     shutil.copyfile(ROOT / "sync_skill.py", repo / "sync_skill.py")
     run("git", "-C", str(repo), "init", "-q")
@@ -1283,7 +1284,8 @@ def test_skill_sync(base: Path) -> None:
     run(*cmd, "--check", expect=1)
     assert not home.exists()
     run(*cmd, "--apply")
-    assert (installed / shared).read_bytes() == (package / shared).read_bytes()
+    for name in managed:
+        assert (installed / name).read_bytes() == (package / name).read_bytes()
     assert not (installed / "私人记录.md").exists()
     assert not (home / "backups").exists()
     (installed / "保留.md").write_text("自用", encoding="utf-8")
