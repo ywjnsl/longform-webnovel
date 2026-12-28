@@ -42,7 +42,8 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 - 规则交涉与职业场面保留会改变人物选择的细节，叙述重心由题材和故事合同决定。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**（本地交稿约定，不是平台明令禁用）：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
-- 叙述、心理、场景和对白都能让故事成立。先顺读，确有阅读损失再选改法，不按词表、句长或检测分数塑造文风。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白像在递话、同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。番茄短故事先读 [短故事写法](references/writing/short-story-craft.md)：从最想讲的瞬间和这个人独有的口气入手。试读看读者为什么愿意继续，结局兑现主承诺。中段不强压低谷，结尾不强迫人物想通。改稿保护有趣的闲笔和偏爱，具体阻碍阅读才改。短故事开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
+- 叙述、心理、场景和对白都能让故事成立。先顺读，确有阅读损失再选改法，不按词表、句长或检测分数塑造文风。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白像在递话、同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。
+- **番茄短故事**先读[短故事写法](references/writing/short-story-craft.md)。从最想讲的瞬间和这个人独有的口气入手，尽早让读者在意一件事。略过无趣的过程，把笔墨留给读者想亲历的那一刻。中段让这份牵挂有变化或加深，不强压低谷；结局兑现主承诺，不强迫人物想通。开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
