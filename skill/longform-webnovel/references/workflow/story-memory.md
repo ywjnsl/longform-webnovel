@@ -26,6 +26,20 @@ python -B -X utf8 $memory check
 
 每处引文至少四个字符，核对说明至少六个字符。原句应能说明这次选择的依据。写作者核对完成后进入正常的连续草稿、切片、审稿和提交。`serial.py memory` 可代替上述脚本路径，命令参数相同。直接调用 `commit_chapter.py` 也检查新章前情，预检和正式提交都生效。已有角色漏查、前文和角色资料变化、尾稿改动或依据不符时，应重新生成并核对。新章暂存区的拟更新档案不作为前情依据。
 
+## 重访旧地或势力
+
+`read --rules` 包含 `canon/world.md` 和 `canon/laws.md`，不展开任何可选分册。先查主题索引；若本次重回旧渡口，只有地理和势力资料相关，可这样替换本轮 `prepare`，其余正文阅读、核对与确认照常：
+
+```powershell
+python -B -X utf8 $memory prepare --project . --focus 旧渡口 --world geography --world factions
+python -B -X utf8 $memory read --project . --world geography
+python -B -X utf8 $memory read --project . --world factions
+```
+
+`--world` 只选已有的 `canon/world/` [主题分册](../story/worldbuilding.md#资料放哪儿)，没有就省略。补查时保留本次仍需使用的 `--focus`、`--cast`、`--include` 和 `--world`。选中的分册随来源一起核对版本，改动后重新准备；不相关分册不读。`mysteries` 只在筹备需要核对幕后信息时单独选读。分册内容不进入正文检索、引文或默认简报，不能代替回读旧章。未定的可能性不要交给角色。
+
+时间线支持“第12章……”旧式行和建项表格（第二列 `章号`，例如 `12`、`第0012章`）。简报分列近期和相关旧章的 `worldChanges` 与 `readerKnowledge`，用“第12章，……”注明来源即可。这里只是回查线索，确认传言流传并不等于确认传言为真。若遗漏中间变化，按地点、势力别名或章号补查。
+
 ## 查阅与维护
 
 - `.webnovel/memory/brief.md` 是当前接续资料。前章末段、工作尾稿、人物个人所知与私密、已兑现事项、未解问题和后续意向分别列出。资料中标作未证的事项要回到角色见闻，猜测不直接升级为事实。

@@ -1987,6 +1987,34 @@ def test_commit_validation_and_restore(base: Path) -> None:
     assert rollback_validation["ok"]
 
 
+def test_serial_world_pages(base: Path) -> None:
+    project, stage = base / 'world-project', base / 'world-stage'
+    initialize(project, '旧渡口的最后一班船')
+    assert not (project / 'canon/world').exists()
+    prepare_stage(project, stage, 1)
+    pages = stage / 'canon/world'
+    pages.mkdir(parents=True)
+    (pages / 'geography.md').write_text('旧渡口在北岸。', encoding='utf8')
+    (pages / 'mysteries.md').write_text('幕后设想：船主没死。', encoding='utf8')
+    commit(project, stage)
+
+    prepare_stage(project, stage, 2)
+    cli = [sys.executable, str(SCRIPTS / 'story_memory.py')]
+    scope = ['--project', str(project)]
+    cast = [arg for card in (project / 'cast').glob('*/state.json') for arg in ('--cast', card.parent.name)]
+    run(*cli, 'prepare', *scope, *cast, '--world', 'geography', '--world', 'mysteries')
+    assert '旧渡口在北岸' in run(*cli, 'read', *scope, '--world', 'geography').stdout
+    assert '船主没死' not in run(*cli, 'read', *scope, '--rules').stdout
+    quote = story_memory.reading(project, 1).strip()[-12:]
+    story_memory.confirm(project, '渡口在北岸，船主生死未明。', quote)
+    (stage / 'canon/world').mkdir(parents=True, exist_ok=True)
+    (stage / 'canon/world/geography.md').write_text('旧渡口在北岸，新渡口在东岸。', encoding='utf8')
+    assert commit(project, stage, dry_run=True)['ok']
+    assert '新渡口' not in story_memory.reading(project, world='geography')
+    (project / 'canon/world/geography.md').write_text('旧渡口在西岸。', encoding='utf8')
+    assert '前情已失效' in commit(project, stage, expect=1)['error']
+
+
 def test_event_context_carry_forward(base: Path) -> None:
     project, stage = base / "event-carry", base / "event-carry-stage"
     initialize(project, "跨章意图复用")
@@ -2240,6 +2268,7 @@ def main() -> None:
         test_migration(base)
         test_cast_arcs(base)
         test_commit_validation_and_restore(base)
+        test_serial_world_pages(base)
         test_event_context_carry_forward(base)
         test_persistent_tail_across_commit_and_restore(base)
         test_merge_manuscript_only_for_completed_short_story(base)

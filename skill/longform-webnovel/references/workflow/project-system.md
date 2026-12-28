@@ -9,6 +9,7 @@
 │   ├── story-contract.md
 │   ├── characters.md
 │   ├── world.md
+│   ├── world/                # 长篇资料过多再拆分，非必需
 │   ├── laws.md               # 力量/信息法则，群像裁判只认这里
 │   ├── style-profile.md
 │   ├── publishing-package.md
@@ -46,12 +47,12 @@
 
 - `story-contract.md`：作品不能轻易改变的承诺、边界和核心体验。
 - `characters.md`：相对稳定的人设、欲望、恐惧、能力边界、语言特征。
-- `world.md`：世界规则和已证实的规则后果；不要堆百科。
+- `world.md`：背景、制度、地域和已经成立的后果。长篇按[世界观与演化](../story/worldbuilding.md)区分事实、传闻和幕后设想；必要时再加主题分册，既有项目无需迁移。
 - `laws.md`：修炼/力量/信息法则与冲突裁定；群像裁判只认这里，细节见 [ensemble.md](../story/ensemble.md)。
 - `style-profile.md`：已确认的语言风格参数、作者手法转译、项目定制和禁用倾向。
 - `publishing-package.md`：确认书名、公开检索记录、封面提示词、负面提示词和排版说明。
 - `market-brief.md`：可选的公开市场观察、事实、推断、置信度和创作隔离线。
-- `timeline.md`：已发生事件的时间顺序，只记录正史。
+- `timeline.md`：已发生事件的时间顺序，沿用建项的“故事时间、章号、事件、影响”表格；尚未发生的推演不入表。
 - `series-map.md`：长篇保存可收束主线与远期选择；短故事保存单一主承诺和结局边界。
 - `current-volume.md`：长篇保存当前卷；短故事保存全文有限结构。
 - `rolling-outline.md`：长篇保留接下来几个事件与因果顺序，约5–10章只估计工作量；短故事只记还没写完的事和还剩多少字。

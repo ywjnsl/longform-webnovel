@@ -42,14 +42,14 @@
 3. 确认 `serial`、`fanqie-short-story` 或 `novella`，提出简短的故事合同，并按 [style-system.md](../writing/style-system.md) 给出 2–4 个适配的语言风格选项。用户指定作者时先做手法转译卡；用户提供亲手改稿或原创样本时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 提取有逐字证据的个人声音规则。短故事按[篇幅模式](length-modes.md)确定目标总长度和结尾类型，构思时先看现有冲突能否撑起目标篇幅，不预排分节；短中篇确认全书目标、明确下限（若有）、结局选择与代价、人物归宿及必要副线，不预设必须写满的章数。
 4. 用户要求扫榜、市场定位或题材竞争不明时，按 [market-research.md](../publishing/market-research.md) 的「扫榜」取第三方公开榜，再把结果收成快照；正式建项前先把快照保存在项目外的临时工作目录，不能成为迟迟不写的借口。短故事必须以短故事专属样本为主要证据，长篇榜只能作为旁证，不能据此宣称短故事热门。抓不到短故事样本就写证据不足，不用记忆或长篇在读人数补热度。新书设定按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 核对：有先例就要写出可观察的微创新，读者不能预判后文每一拍。
 5. 用户同时要求发布包装时，按 [publishing-package.md](../publishing/publishing-package.md) 生成适量候选书名（可参考 8–12 个），筛出 3 个做公开精确检索；为推荐书名提供封面主提示词、负面提示词，并按 [cover-typography.md](../publishing/cover-typography.md) 给出 3 个结构明显不同的书名字效方向，推荐其中 1 个，写清断行、字形骨架、笔画性格、材质、描边层、投影/立体深度、占比、安全区和主体遮挡关系。将候选合同或项目运行 `story_overlap.py`，与作者同一作品库中的历史项目比较；高风险时重做人物、关系、核心危机或解决机制，除非作者确认是同世界观续作。
-6. 对齐故事合同、第一卷重大设计和语言风格；已有授权直接沿用。终选书名、简介和封面仅在本次处理包装时一并确认。卷纲先写卷末不可逆状态差，再倒推必须先发生的选择；有金手指时先回答 [continuation-engine.md](../story/continuation-engine.md) 的四问。不要在确认前批量写正文。
+6. 对齐故事合同、第一卷重大设计和语言风格；已有授权直接沿用。终选书名、简介和封面仅在本次处理包装时一并确认。卷纲先写卷末不可逆状态差，再倒推必须先发生的选择；长篇开书按[世界观与演化](../story/worldbuilding.md)选好当下有用的背景和限制；有金手指时核对[能力边界](../story/continuation-engine.md)，未定的真相不必提前定死。不要在确认前批量写正文。
 7. 运行：
 
 ```bash
 python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书名> --style <风格标识> --mode <模式> --protagonist-id <id> --protagonist-name <姓名>
 ```
 
-8. 本次完成整套发布包装时，用 `publishing_package.py` 保存公开检索记录与封面提示词；否则保留 `publishingPackage.status = unconfirmed`。若第 4 步生成了市场快照，用 `market_brief.py` 归档到项目。将确认内容和已作出的重大选择写入故事合同及决策记录，建立主要人物、分层配角、世界规则与 `canon/laws.md`，填主角 `cast/{id}/SKILL.md` 和 `planning/current-arc.md`。长篇规划当前卷和接下来几个事件，约5–10章只作工作量估计，不分派各章剧情；短故事按 [length-modes.md](length-modes.md) 用目标字数安排全文起伏，不预排剩余分节。
+8. 本次完成整套发布包装时，用 `publishing_package.py` 保存公开检索记录与封面提示词；否则保留 `publishingPackage.status = unconfirmed`。若第 4 步生成了市场快照，用 `market_brief.py` 归档到项目。将确认内容和已作出的重大选择写入故事合同及决策记录，建立主要人物、分层配角，将背景与制度写入 `canon/world.md`，约束行动的法则写入 `canon/laws.md`，填主角 `cast/{id}/SKILL.md` 和 `planning/current-arc.md`。长篇规划当前卷和接下来几个事件，约5–10章只作工作量估计，不分派各章剧情；短故事按 [length-modes.md](length-modes.md) 用目标字数安排全文起伏，不预排剩余分节。
 9. 运行 `plan_cadence.py --write`。长篇只记下贯穿线的兑现间隔，不按章号预写未来 15 章的情节或兑现；短故事只核对目标字数上的落点，不按分节编号建立情节清单。补全需要兑现处的回报类型、铺垫和代价。
 10. 运行 `validate_project.py`。正式入库前确认故事方向与语言风格；未完成包装和市场研究不阻断正文入库。
 
@@ -84,7 +84,8 @@ python3 <skill-dir>/scripts/init_project.py --path <项目目录> --title <书�
 
 1. 定位包含 `project.json` 的项目根目录。
 2. 若 `schemaVersion` 旧于当前版本，缺少 v6 群像文件、v7 自然度门禁或 v8 重复门禁，先按 [operations.md](operations.md) 运行 `migrate_project.py`。
-3. `serial` 先读取需要接续的原段，保留读者当下的疑问。第2章起执行 [前情回查](story-memory.md)，按本次事件补充人物、关键词或指定旧章，阅读实际原文后由写作者完成证据核对。读取 `canon/story-contract.md`、`canon/style-profile.md`、`canon/publishing-package.md`、`canon/laws.md`、`planning/current-volume.md`、`planning/rolling-outline.md`、`planning/current-arc.md`。
+3. `serial` 先读取需要接续的原段，保留读者当下的疑问。第2章起执行 [前情回查](story-memory.md)，按本次事件补充人物、关键词或指定旧章，阅读实际原文后由写作者完成证据核对。读取 `canon/story-contract.md`、`canon/style-profile.md`、`canon/publishing-package.md`、`canon/world.md`、`canon/laws.md`、`planning/current-volume.md`、`planning/rolling-outline.md`、`planning/current-arc.md`。
+   长篇重访旧地、跨时、换卷或势力重新入场，按[世界观与演化](../story/worldbuilding.md)核对上次情形、此后影响和消息可达性。确有相关分册时才选读；不为证明世界运转给每个地方安排变故。
 4. 读取 `state/story-state.json`、`state/threads.json`、`state/rewards.json`、`state/cast-arcs.json`、`state/decisions.json`，以及上场角色的 `cast/{id}/state.json`。
 5. 长篇核对最近3至5章完整正文（默认5章，已读且版本未变可沿用），其他模式核对最近1至2章。核对对应审稿报告和最新 `sessions/` 记录；长篇与短中篇先按 [operations.md](operations.md) 的“尾稿保存与跨会话恢复”运行 `draft_checkpoint.py check --project <项目目录>`，优先恢复已写工作尾稿，核对前章最终稿与尾稿的接续。读取 `canon/style-profile.md` 中作者确认的声音证据和适用于本章场景的朱雀候选样本（若存在）。角色状态指向更早的关系转折、未结代价或旧目标时，回查对应正文；只查当前事件需要的前因，不因章界重置关系和情绪。
 6. 运行 `validate_project.py`。先处理错误；把警告纳入本章计划。
@@ -114,7 +115,7 @@ python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <
 
 4. 沿用最终稿的阅读记录，不用编辑结论倒填读者反应。运行 `repetition_audit.py`，将结果写入 `reviews/第NNNN章-repetition.json`：番茄短故事比较全部较早已提交分节，长篇默认比较最近 5 章。再运行 `prose_lint.py` 写入 `reviews/第NNNN章-lint.json`，并按 [review-system.md](../review/review-system.md) 分离执行网文自然度审稿、编辑审稿和目标读者模拟，写入 `reviews/第NNNN章-review.json`。番茄短故事的编辑诊断必须按 [fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md) 与 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md) 回答空转、人物动机、机制是否运行、得失是否成立、情绪表达是否可信且符合声音、对白是否符合人物与场景、必要交代有无重复、叙述评论是否符合已确认声音与知情权限、结局收口是否做完、字数是否落在目标左右。第一节与长篇前三章另按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 回答设定微创新、首屏看点、无效开篇花活和枯燥句。写章还要按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 回答战力/金钱/规则是否对上法则库、时间地点是否接得上、有没有为爽点降智。自然度 finding 必须引用问题簇的逐字证据并说明读者代价；每个保留的 exact/near 重复 finding 都必须有绑定最终正文哈希的 `repetitionExceptions` 和具体编辑理由。不能根据单个词命中机械重写。作者提供朱雀逐段标红时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 的段落合同执行：未标红段落原样保留；标红段只允许删除、合并或就地改写，禁止扩成新场面，也禁止改成更短的功能金句段。三份报告与自然度对象都必须绑定当前正文 SHA-256。
 5. 若重复、自然度或其他审稿存在阻断项，自动定向修改一次并重新运行指标、重复审计、语言扫描、自然度审稿、编辑审稿和读者模拟。仍有未处置重复、高优先级问题、`needs-revision` 或弃读风险时停止提交；只有符合对应门禁契约的明确例外才可保留。
-6. 从已经通过审查的正文抽取新增事实：人物状态、关系变化、时间地点、资源变化、公开信息、秘密揭示、世界规则实例。有时间跳跃、换地点、新伤、新钱或新规则时，同步更新 `canon/timeline.md` 与 `canon/laws.md`。
+6. 从已经通过审查的正文抽取新增事实：人物状态、关系变化、时间地点、资源变化、公开信息、秘密揭示、世界规则实例。变动节点记入 `canon/timeline.md`，真正影响裁定的新法则记入 `canon/laws.md`。长篇按[资料分工](../story/worldbuilding.md#资料放哪儿)在同次暂存中更新相关世界正史或分册，区别局势变化、读者所得与人物所知。传闻只记作传闻。
 7. 在 staging 中更新 `state/story-state.json`，不得删除仍然有效的旧事实。
 8. 在 staging 中更新 `state/threads.json`：推进、兑现、转化或延期剧情线；延期必须记录原因和新的兑现窗口。
 9. 在 staging 中更新 `state/rewards.json`。按 [reward-system.md](../story/reward-system.md) 填写回报类型、铺垫章、正文证据、代价、状态变化和冲突/解法模式，并回答「释放与归属」四问：结果是否由承诺对象挣来、收益有没有被无交换拿走、有没有提前打光终局底牌、旧期待有没有付利息。
@@ -140,7 +141,7 @@ python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <
 
 ## 长期扩展
 
-使用 [continuation-engine.md](../story/continuation-engine.md) 的扩展闸门。一卷结束后停止，只有作者要求继续才开启新卷。先核对本卷承诺和未完线索，新目标从已有局面接续。仍有生命力的旧线可继续发展，不为换卷强行结案、改规则或更换解法。
+使用 [continuation-engine.md](../story/continuation-engine.md) 的扩展闸门。跨地域、时间或阶层时按需回查[世界与势力](../story/worldbuilding.md)，只沿用已成立的事实。一卷结束后停止，只有作者要求继续才开启新卷。先核对本卷承诺和未完线索，新目标从已有局面接续。仍有生命力的旧线可继续发展，不为换卷强行结案、改规则或更换解法。
 
 长期连载不等于拒绝结局。始终保留“可收束路径”：当前主线在若干卷内能够结束；如果继续，是开启有因果联系的新阶段，而不是无限拖延同一问题。
 

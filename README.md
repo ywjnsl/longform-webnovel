@@ -25,6 +25,8 @@ python skill/longform-webnovel/scripts/manuscript_read.py 稿件.txt --locate '�
 
 ## 主要能力
 
+长篇支持[世界观与演化](skill/longform-webnovel/references/story/worldbuilding.md)：按需回看旧地、势力和生活变化，区分客观法则、社会传闻、人物所知与读者线索。沿用现有正史；资料多时才分册，[前情回查](skill/longform-webnovel/references/workflow/story-memory.md)可选读有关分册。旧项目无需迁移。
+
 新增 `novella` 短中篇模式：默认目标约 5万字（参考 3万–10万字，可调整），先确定结局、代价和人物归宿，再规划全书阶段与必要副线。正文连续写到约 2500 字切章，阶段可跨章，不按章号安排转折，不要求固定章数。每章正式入库时执行自然度检查与全部审稿，有成立问题才定向改稿，完结需通过全文终审并满足明确字数下限。详见 [短中篇规则](skill/longform-webnovel/references/workflow/novella.md)。
 
 ```bash

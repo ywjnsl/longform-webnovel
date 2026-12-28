@@ -72,6 +72,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 | 继续连载、角色意图与裁定 | task-workflows的“继续连载”、[ensemble.md](references/story/ensemble.md)、[chapter-outline.md](references/writing/chapter-outline.md)；随后切换正文阶段 |
 | 卷纲、扩展、兑现设计 | [continuation-engine.md](references/story/continuation-engine.md)、[reward-system.md](references/story/reward-system.md)；写手只接收当前已选定的事实与限制 |
 | 人物、群像、关系设计 | [supporting-cast.md](references/story/supporting-cast.md)、[ensemble-character.md](references/story/ensemble-character.md)；关系转折或连续性问题再读 [narrative-continuity.md](references/writing/narrative-continuity.md) |
+| 长篇世界观、地域、势力、社会生活与隐藏真相 | [世界观与演化](references/story/worldbuilding.md)；重访旧地、跨时或换卷时按需[回查前情](references/workflow/story-memory.md)，不逐章推演整个世界 |
 | 战力、合作、利益与误判诊断 | [conflict-and-inference.md](references/writing/conflict-and-inference.md)、[fanqie-consistency.md](references/fanqie/fanqie-consistency.md) |
 | 正文出现具体写法问题 | [chapter-craft.md](references/writing/chapter-craft.md)按问题选节；空间或动作难懂读 [scene-craft.md](references/writing/scene-craft.md)；问题明确后才补读 |
 | 对白只为过渡剧情、人物同声、像在对条款、语体错位，或要成段改对白 | 写手读 [dialogue-craft.md](references/writing/dialogue-craft.md)，按症状只改眼前几句。编辑在润色节点确认问题成立且需成段改写后，走 [dialogue-rewrite-pipeline.md](references/review/dialogue-rewrite-pipeline.md)；`scripts/dialogue_audit.py <正文> --baseline <改前稿>` 用于第⑤步与第①步基线比较。`knowledge/` 不参与这几步 |

@@ -14,6 +14,7 @@ from webnovel_io import (CHAPTER_TXT_RE, load_json, story_mode, utc_now,
 
 VERSION = 1
 PERMANENT = ['story-contract', 'laws', 'world', 'style-profile', 'characters']
+WORLD_PAGES = ('factions', 'geography', 'history', 'society', 'mysteries')
 PLANS = ['current-arc', 'rolling-outline', 'current-volume']
 
 
@@ -32,7 +33,27 @@ def folder(root):
     return p
 
 
-def collect(root):
+def timeline_entries(text):
+    """Keep both old chapter headings and the project's time/chapter/event/impact table."""
+    table = False
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith('|'):
+            cells = [cell.strip() for cell in line.strip('|').split('|')]
+            if len(cells) >= 4 and cells[1] == '章号':
+                table = True
+            elif table and len(cells) >= 4:
+                match = re.fullmatch(r'第?(\d+|一)章?', cells[1])
+                if match:
+                    yield int(match[1].replace('一', '1')), ' · '.join([cells[0], *cells[2:]])
+            continue
+        table = False
+        match = re.match(r'^(?:#+\s*)?第(\d+|一)章', line)
+        if match:
+            yield int(match[1].replace('一', '1')), line
+
+
+def collect(root, world=()):
     """Snapshot only published-in-project sources. No staging, drafts, or repair trees."""
     inputs = {}
 
@@ -57,12 +78,16 @@ def collect(root):
         if data.get('asOfChapter', last) != last:
             raise ValueError(f'{k} 的进度与已提交章节不一致')
     canon = {k: read(f'canon/{k}.md', k in ('story-contract', 'laws')) for k in PERMANENT}
+    # Opt-in author notes are versioned but never indexed as published evidence.
+    pages = {}
+    for name in world:
+        if name not in WORLD_PAGES:
+            raise ValueError(f'未知世界分册：{name}')
+        pages[name] = read(f'canon/world/{name}.md', True)
     plans = {k: read(f'planning/{k}.md') for k in PLANS}
     timeline = {}
-    for line in read('canon/timeline.md').splitlines():
-        match = re.match(r'^(?:#+\s*)?第(\d+|一)章(.*)', line)
-        if match:
-            n = 1 if match[1] == '一' else int(match[1])
+    for n, line in timeline_entries(read('canon/timeline.md')):
+        if 1 <= n <= last:
             timeline.setdefault(n, []).append(line.strip())
     cast = {}
     for path in sorted((root / 'cast').glob('*/state.json')):
@@ -102,7 +127,7 @@ def collect(root):
             (check.get('predecessorBodySha256') == current and check.get('workingTailSha256') == tail_sha)):
         raise ValueError('前章或尾稿已改动，请先复核衔接并确认保存点')
     return dict(inputs=inputs, project=pr, settings=settings, state=state, cast=cast,
-                books=books, canon=canon, plans=plans, tail=tail, last=last)
+                books=books, canon=canon, pages=pages, plans=plans, tail=tail, last=last)
 
 
 def vocabulary(data, focus):
@@ -201,9 +226,9 @@ def make_index(data, vocab):
     for key in ('relationships','worldChanges','readerKnowledge'):
         for row in state['story-state'].get(key, []):
             if isinstance(row,str):
-                match = re.match(r'第(\d+)章',row)
+                match = re.match(r'第0*(\d+)章', row)
                 if match and match[1] in index['chapters']:
-                    index['chapters'][match[1]].setdefault(key,[]).append(row)
+                    index['chapters'][match[1]].setdefault(key, []).append(row)
     for key, rows, category in [('cast-arcs', 'characters', 'changes'), ('threads', 'threads', 'events')]:
         for row in state[key].get(rows, []):
             for event in row.get('history', []):
@@ -358,9 +383,14 @@ def render(data, index, request):
                     entry.append(f'- 第{n}章　{line}')
     if not caution:
         entry.append('未检出带不确定措辞的记录，仍须核对人物见闻。')
+    selected = set(recent) | {item['chapter'] for item in history}
+    for field, label in [('worldChanges', '已记录的局势变化'), ('readerKnowledge', '读者看到的线索与说法')]:
+        rows = [f'- {source(n)}　{row}' for n in sorted(selected)
+                for row in index['chapters'][str(n)].get(field, [])]
+        if rows:
+            entry.extend([f'## {label}（档案转述，不等于人物知情）', *rows])
     entry.append('## 人物知情范围与意图')
     arcs = {x['id']:x for x in state['cast-arcs'].get('characters', [])}
-    selected = set(recent) | {item['chapter'] for item in history}
     for who in cast:
         card = data['cast'].get(who)
         if card is None:
@@ -417,19 +447,24 @@ def render(data, index, request):
         if d.get('status')=='confirmed':
             entry.append('- '+str(d.get('decision',d.get('id',''))))
     entry.extend(['## 长期设定与创作约定',
-        '[故事约定](../../canon/story-contract.md) · [世界规则](../../canon/laws.md) · [人物正史](../../canon/characters.md) · [时间线](../../canon/timeline.md) · [叙述风格](../../canon/style-profile.md)',
-        '## 上章交接与后续意向（不作为已发生的事实）', books[last]['session'], data['plans']['rolling-outline']])
+        '[故事约定](../../canon/story-contract.md) · [世界正史](../../canon/world.md) · [世界规则](../../canon/laws.md) · [人物正史](../../canon/characters.md) · [时间线](../../canon/timeline.md) · [叙述风格](../../canon/style-profile.md)'])
+    if data['pages']:
+        entry.append('本次世界分册（仅供筹备，非正文证据）：' + '、'.join(data['pages']))
+    entry.extend(['## 上章交接与后续意向（不作为已发生的事实）', books[last]['session'], data['plans']['rolling-outline']])
     return '\n\n'.join(entry).strip()+'\n', recent, history, cast, active
 
 
-def prepare(root, *, focus=(), cast=(), include=(), recent=5, limit=6):
+def prepare(root, *, focus=(), cast=(), include=(), world=(), recent=5, limit=6):
     if recent not in (3,4,5) or not 1 <= limit <= 20:
         raise ValueError('近期原文取3至5章，关联旧章取1至20章')
-    data = collect(root)
+    world = sorted(set(world))
+    data = collect(root, world)
     status = dc.inspect(root)[0]['status']
     if status not in ('ready','awaiting-commit'):
         raise ValueError('无法安全接续，请核对前章保存点')
     request = dict(focus=sorted(set(focus)), cast=sorted(set(cast)), include=sorted(set(include)), recent=recent, limit=limit)
+    if world:
+        request['world'] = world
     index = make_index(data, vocabulary(data, focus))
     text, near, old, people, active = render(data, index, request)
     dest = folder(root)
@@ -449,7 +484,7 @@ def current(root):
         raise ValueError('未准备前情，请先运行 story_memory.py prepare')
     m = load_json(dest/'context.json')
     idx = load_json(dest/'index.json')
-    data = collect(root)
+    data = collect(root, m['request'].get('world', ()))
     if (m.get('version') != VERSION or m['chapter'] != data['last']+1 or m['inputs'] != data['inputs']
         or digest((dest/'brief.md').read_text('utf8')) != m['briefHash']
         or fingerprint(idx) != m['indexHash']):
@@ -461,8 +496,12 @@ def current(root):
     return m, data
 
 
-def reading(root, chapter=None, rules=False):
+def reading(root, chapter=None, rules=False, world=None):
     m, data = current(root)
+    if world is not None:
+        if world not in data['pages']:
+            raise ValueError('分册未纳入本次前情，请先用 prepare --world 指定')
+        return data['pages'][world]
     if rules:
         return '\n\n'.join(data['canon'].values())
     numbers = m['recent'] if chapter is None else [chapter]
@@ -518,6 +557,7 @@ def main(argv=None):
     for op in commands.values():
         op.add_argument('--project',type=Path,default=Path.cwd())
     prep = commands['prepare']
+    prep.add_argument('--world', action='append', choices=WORLD_PAGES, default=[], help='纳入本次回查的已有世界分册，可重复')
     for field in ('focus','cast','include'):
         prep.add_argument('--'+field, action='append', type=int if field=='include' else str, default=[])
     prep.add_argument('--recent',type=int,default=5)
@@ -525,6 +565,7 @@ def main(argv=None):
     group=commands['read'].add_mutually_exclusive_group()
     group.add_argument('--chapter',type=int)
     group.add_argument('--rules',action='store_true')
+    group.add_argument('--world', choices=WORLD_PAGES, help='单独查阅已选世界分册，仅供筹备')
     for key in ['note','last-quote','old-chapter','old-quote']:
         commands['confirm'].add_argument('--'+key,required=key in ('note','last-quote'),
              type=int if key=='old-chapter' else str,default=None if key=='old-chapter' else '')

@@ -154,6 +154,16 @@ TEXT_FILES = {
 """,
 }
 
+SERIAL_WORLD = """# 世界正史
+
+记录有助于接续的背景、制度、地方风俗与势力，注明来源。传闻与事实分开，未知可以留白。区分客观限制、制度执行和角色理解。行动裁定看 laws.md，局势变化看时间线和当前状态。
+
+资料多时才在此按主题指向 canon/world/ 下的分册，不抄幕后答案。
+
+待填写。
+"""
+
+
 SHORT_STORY_PLANNING_FILES = {
     "planning/series-map.md": """# 短故事收束地图
 
@@ -437,7 +447,9 @@ def main() -> int:
     write_json(root / "state/cast-arcs.json", cast_arcs)
     write_json(root / "state/decisions.json", decisions)
     text_files = dict(TEXT_FILES)
-    if args.mode == "fanqie-short-story":
+    if args.mode == "serial":
+        text_files["canon/world.md"] = SERIAL_WORLD
+    elif args.mode == "fanqie-short-story":
         text_files.update(SHORT_STORY_PLANNING_FILES)
     elif args.mode == "novella":
         text_files.update(NOVELLA_PLANNING_FILES)

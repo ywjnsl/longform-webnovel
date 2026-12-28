@@ -61,6 +61,68 @@ class StoryMemoryTests(unittest.TestCase):
         self.assertIn('第3章',sm.reading(self.root));self.assertNotIn('第2章',sm.reading(self.root))
         with self.assertRaises(ValueError):sm.reading(self.root,8)
 
+    def test_world_pages_stay_out_of_default_reading_and_prose_evidence(self):
+        self.put('canon/world.md', '北境有一处旧渡口')
+        self.put('canon/world/geography.md', '西岸旧道可绕行。')
+        secret = '船主其实从未离城。'
+        self.put('canon/world/mysteries.md', secret)
+        self.prepare()
+        self.assertIn('北境有一处旧渡口', sm.reading(self.root, rules=True))
+        self.assertNotIn('canon/world/mysteries.md', sm.current(self.root)[0]['inputs'])
+        with self.assertRaisesRegex(ValueError, '未纳入'):
+            sm.reading(self.root, world='mysteries')
+        self.prepare(world=['geography', 'mysteries'])
+        self.assertEqual(sm.reading(self.root, world='mysteries'), secret)
+        self.assertNotIn(secret, sm.reading(self.root, rules=True))
+        for path in ('brief.md', 'index.json', 'context.json'):
+            self.assertNotIn(secret, (sm.folder(self.root) / path).read_text('utf8'))
+        with self.assertRaises(ValueError):
+            sm.confirm(self.root, '这是幕后真相而非原文', '你听见了吗', 1, secret)
+
+    def test_world_page_scope_and_staleness(self):
+        self.put('canon/world/factions.md', '渡口由行会掌管。')
+        self.prepare(world=['factions'])
+        self.confirm()
+        self.put('canon/world/history.md', '十年前这里还是一片滩涂。')
+        self.put('staging/canon/world/factions.md', '尚未入库。')
+        sm.require_context(self.root, 8)
+        self.assertEqual(sm.reading(self.root, world='factions'), '渡口由行会掌管。')
+        self.put('canon/world/factions.md', '渡口已经易主。')
+        with self.assertRaisesRegex(ValueError, '失效'):
+            sm.require_context(self.root, 8)
+        with self.assertRaises(FileNotFoundError):
+            self.prepare(world=['society'])
+        with self.assertRaisesRegex(ValueError, '未知世界分册'):
+            self.prepare(world=['../laws'])
+
+    def test_time_table_and_world_records_keep_sources_separate(self):
+        self.put('canon/timeline.md', '''第一章，河面结冰。
+| 故事时间 | 章号 | 事件 | 影响 |
+|---|---:|---|---|
+| 初九 | 第0002章 | 旧渡口停航 | 商队改道 |
+| 初十 | 2 | 水位上涨 | 船工放假 |
+| 来年 | 8 | 超前消息 | 不得引用 |
+''')
+        self.put('state/story-state.json', dict(asOfChapter=7,
+            worldChanges=['第0002章，船工放假。', '第8章，超前消息。'],
+            readerKnowledge=['第2章，岸边有人说船沉了。']))
+        result = self.prepare(focus=['旧渡口'], limit=1)
+        self.assertEqual(result['related'], [2])
+        idx = sm.load_json(sm.folder(self.root) / 'index.json')
+        self.assertIn('河面结冰', idx['chapters']['1']['summary'])
+        self.assertIn('水位上涨', idx['chapters']['2']['summary'])
+        self.assertEqual(idx['recordPostings']['检索/旧渡口'], [2])
+        self.assertFalse(idx['postings']['检索/旧渡口'])
+        text = (sm.folder(self.root) / 'brief.md').read_text('utf8')
+        world, reader = text.split('## 读者看到的线索与说法')
+        self.assertIn('已记录的局势变化', world)
+        self.assertIn('船工放假', world)
+        self.assertNotIn('船沉了', world)
+        self.assertIn('岸边有人说船沉了', reader)
+        self.assertNotIn('超前消息', text)
+        with self.assertRaises(ValueError):
+            sm.confirm(self.root, '时间线不是已发表的原句', '你听见了吗', 2, '旧渡口停航')
+
     def test_personal_memories_keep_their_owner_and_are_not_quotes(self):
         self.put('cast/sister/state.json', dict(id='sister', memory=[
             dict(chapter=1, event='以为他不要铜铃了'), dict(chapter=7, event='想把铃还回去'),
