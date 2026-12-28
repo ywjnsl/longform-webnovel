@@ -71,16 +71,18 @@ def main() -> int:
     if short_settings.get("anchorMode") == "content":
         if args.count is not None or args.start is not None:
             raise SystemExit("Content-based short stories do not use section numbers")
-        if not isinstance(short_target, int) or short_target < SHORT_STORY_MIN_CHARS:
-            raise SystemExit(f"Content-based short stories need a target of at least {SHORT_STORY_MIN_CHARS}")
+        if short_target is not None and (not isinstance(short_target, int) or short_target < SHORT_STORY_MIN_CHARS):
+            raise SystemExit(f"An explicit short-story target must be at least {SHORT_STORY_MIN_CHARS}")
         milestones = [
-            {"milestone": key, "role": role, "targetChars": round(short_target * ratio), "level": level,
+            {"milestone": key, "role": role, "targetChars": None if short_target is None else round(short_target * ratio), "level": level,
              "required": key in REQUIRED_CONTENT_MILESTONES}
             for key, ratio, role, level in short_story_payoffs(short_target)
         ]
         if args.as_json:
             print(json.dumps({"mode": mode, "targetTotalChars": short_target, "milestones": milestones, "timing": "reference-only",
                               "chapters": [], "added": 0, "backup": None}, ensure_ascii=False, indent=2))
+        elif short_target is None:
+            print("短故事未设目标字数。按正文实际发生处记证据，完结只必记主回报（climax）。")
         else:
             print("短故事回读参考（字数仅供定位，按正文实际发生处记证据）：")
             for item in milestones:

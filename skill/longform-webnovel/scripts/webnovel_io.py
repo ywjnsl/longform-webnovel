@@ -18,7 +18,7 @@ CURRENT_PROJECT_SCHEMA = 8
 CURRENT_REWARD_SCHEMA = 2
 CURRENT_CAST_SCHEMA = 1
 SHORT_STORY_MIN_CHARS = 8000
-SHORT_STORY_DEFAULT_TARGET = 10000
+LEGACY_SECTION_TARGET = 10000  # Only for projects explicitly requesting fixed sections.
 VALID_STORY_MODES = {"serial", "fanqie-short-story", "novella"}
 FINITE_STORY_MODES = {"fanqie-short-story", "novella"}
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -196,13 +196,13 @@ def novella_stages() -> list[dict]:
 REQUIRED_CONTENT_MILESTONES = frozenset({"climax"})
 
 
-def short_story_payoffs(target_chars: int) -> list[tuple[str, float, str, str]]:
+def short_story_payoffs(target_chars: int | None) -> list[tuple[str, float, str, str]]:
     """Suggested reading positions; only REQUIRED_CONTENT_MILESTONES gate content-mode completion."""
     payoffs = [
         ("preview", 0.25, "试读回报", "small"),
         ("midpoint", 0.50, "中段进展", "small"),
     ]
-    if target_chars >= 15000:
+    if target_chars is not None and target_chars >= 15000:
         payoffs.append(("second-payoff", 0.65, "中段再兑现", "small"))
     payoffs.append(("climax", 0.80, "主回报", "major"))
     return payoffs

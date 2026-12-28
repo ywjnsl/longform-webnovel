@@ -1206,7 +1206,7 @@ def validate_cast_arcs(cast_doc: dict, committed: object, mode: str, errors: lis
 
 
 def validate_content_payoffs(
-    beats: list, chapter_files: dict[int, Path], target: int, committed: int,
+    beats: list, chapter_files: dict[int, Path], target: int | None, committed: int,
     complete: bool, errors: list[str],
 ) -> None:
     milestones = short_story_payoffs(target)
@@ -1486,7 +1486,7 @@ def main() -> int:
                     errors.append(f"Committed project still has unresolved marker(s) in {relative}: {', '.join(markers)}")
 
         if mode == "fanqie-short-story":
-            if committed > 0 and target_total is None:
+            if not content_anchors and committed > 0 and target_total is None:
                 errors.append("Short story needs shortStory.targetTotalChars before the first section is committed")
             if short_status == "planning" and committed > 0:
                 errors.append("shortStory.status must change from planning to drafting before the first section is committed")
@@ -1737,7 +1737,7 @@ def main() -> int:
                 warnings.append(
                     f"Chapter {chapter} is a side stream and does not count toward the spine cadence; set paysSpine only when it pays the through-line"
                 )
-    elif content_anchors and isinstance(committed, int) and isinstance(target_total, int) and target_total >= SHORT_STORY_MIN_CHARS:
+    elif content_anchors and isinstance(committed, int) and (target_total is None or isinstance(target_total, int)):
         validate_content_payoffs(beats, chapter_files, target_total, committed, short_status == "complete", errors)
     elif mode == "fanqie-short-story" and isinstance(committed, int) and isinstance(planned_sections, int):
         anchors = short_story_anchors(

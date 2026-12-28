@@ -10,7 +10,7 @@ from pathlib import Path
 
 from webnovel_io import (
     CURRENT_CAST_SCHEMA, CURRENT_PROJECT_SCHEMA, CURRENT_REWARD_SCHEMA,
-    SHORT_STORY_DEFAULT_TARGET, SHORT_STORY_MIN_CHARS, novella_stages,
+    LEGACY_SECTION_TARGET, SHORT_STORY_MIN_CHARS, novella_stages,
 )
 from webnovel_style import PRESETS, render_profile, render_unselected_profile
 
@@ -173,7 +173,7 @@ SHORT_STORY_PLANNING_FILES = {
 
 ## 冲突
 
-人物在乎什么、可能失去什么？关键矛盾各自如何落定？可以先后解决。
+当事人各自在意什么？只记已定的结果和不能改的事，其他随人物选择发展。
 
 ## 开放结尾边界
 
@@ -181,7 +181,7 @@ SHORT_STORY_PLANNING_FILES = {
 """,
     "planning/current-volume.md": """# 短故事全文结构
 
-以下供构思和回读，写手随人物往下讲，不按比例分配剧情。
+写前只记眼下的处境和已约定的方向。以下留给编辑顺读后回看，不预填剧情。
 
 ## 开局
 
@@ -197,7 +197,7 @@ SHORT_STORY_PLANNING_FILES = {
 """,
     "planning/rolling-outline.md": """# 尚未写完的事件
 
-记下前文停在哪儿、人物还在意什么、尚未回答的事与剩余字数。按事件接着写，正文存成几份可在写完后决定。
+记下前文停在哪儿，人物各自还有什么放不下、没办完。按事件接着写，正文存成几份可在写完后决定。
 
 待规划。
 """,
@@ -287,7 +287,7 @@ def main() -> int:
     parser.add_argument("--title", required=True, help="Novel title")
     parser.add_argument("--style", choices=sorted(PRESETS), help="Optional initial language style preset")
     parser.add_argument("--mode", choices=("serial", "fanqie-short-story", "novella"), default="serial")
-    parser.add_argument("--target-total-chars", type=int, help="Finite-work target; novella defaults to 50000")
+    parser.add_argument("--target-total-chars", type=int, help="Optional length budget; short stories default to no target, novellas to 50000")
     parser.add_argument("--min-total-chars", type=int, help="Explicit novella minimum, enforced at completion")
     parser.add_argument("--sections", type=int, help="Opt into legacy fixed-section short-story planning")
     parser.add_argument("--force-empty", action="store_true", help="Allow an existing empty directory")
@@ -302,9 +302,9 @@ def main() -> int:
     if args.target_total_chars is not None and args.target_total_chars <= 0:
         raise SystemExit("--target-total-chars must be positive")
     if args.mode == "fanqie-short-story":
-        if args.target_total_chars is None:
-            args.target_total_chars = SHORT_STORY_DEFAULT_TARGET
-        elif args.target_total_chars < SHORT_STORY_MIN_CHARS:
+        if args.target_total_chars is None and args.sections is not None:
+            args.target_total_chars = LEGACY_SECTION_TARGET
+        if args.target_total_chars is not None and args.target_total_chars < SHORT_STORY_MIN_CHARS:
             raise SystemExit(f"--target-total-chars for fanqie-short-story must be at least {SHORT_STORY_MIN_CHARS}")
     if args.sections is not None and not 1 <= args.sections <= 300:
         raise SystemExit("--sections must be between 1 and 300")

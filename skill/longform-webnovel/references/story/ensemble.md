@@ -2,23 +2,23 @@
 
 长篇网文仍是一份项目：合同、卷纲、爽点、审稿、提交事务不变。群像仿真只改**章是怎么长出来的**：先依据角色各自的知情范围给出意图，法则裁判否决非法，写手再成章。
 
-角色意图与法则决定接下来发生什么；`serial`、`novella` 的章由连续正文的实测字数决定切点。**章不是收束单位，弧才是。** 失败、改路、暴露和正在进行的尝试都能推进事件，不为给一章结局强制制造变化。短故事按目标字数写成一篇。开篇前几百字不分节，其后用 `N、` 标场面，不按分节派戏。
+角色意图与法则决定接下来发生什么；`serial`、`novella` 的章由连续正文的实测字数决定切点。**章不是收束单位，弧才是。** 失败、改路、暴露和正在进行的尝试都能推进事件，不为给一章结局强制制造变化。短故事按事件接续写成一篇。开篇前几百字不分节，其后用 `N、` 标场面，不按分节派戏。
 
 角色 skill 活在 `cast/{id}/`，不要注册成全局 Cursor skill。`cast-arcs.json` 仍是配角弧光账本；`cast/*/state.json` 保存情绪与知情边界。主角不要写入 `cast-arcs.json`（id `protagonist` 已保留给关系目标）。
 
 ## 何时读
 
-筹备下一章、发合同、扮演角色、按需生成配角时读本文和 [ensemble-character.md](ensemble-character.md)。兑现设计按需读 [reward-system.md](reward-system.md)，正式审稿读 [review-system.md](../review/review-system.md)；正文阶段改用 [writer-context.md](../writing/writer-context.md)，写法有具体问题才补读 [chapter-craft.md](../writing/chapter-craft.md)。番茄短故事的筹备与编辑按 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md) 核对选择、代价和声音。法则裁判按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 核对战力、金钱与规则，不得对主角免费豁免。
+筹备下一章、发合同、扮演角色、按需生成配角时读本文和 [ensemble-character.md](ensemble-character.md)。兑现设计按需读 [reward-system.md](reward-system.md)，正式审稿读 [review-system.md](../review/review-system.md)；正文阶段改用 [writer-context.md](../writing/writer-context.md)，写法有具体问题才补读 [chapter-craft.md](../writing/chapter-craft.md)。番茄短故事写后的编辑按 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md) 核对选择、代价和声音。法则裁判按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 核对战力、金钱与规则，不得对主角免费豁免。
 
 ## 三层
 
 | 层 | 管什么 | 多长 |
 |---|---|---|
 | 拍 | 意图、情绪、一次行动 | 随行动发生，不按章预分数量 |
-| 章 | 长篇与短中篇是连续文本的切片和提交单位；短故事是按目标字数写成的一整篇 | 长篇约2500有效字切片，事件可跨片；短故事不按节切 |
+| 章 | 长篇与短中篇是连续文本的切片和提交单位；短故事按整篇交付 | 长篇约2500有效字切片，事件可跨片；短故事不按节切 |
 | 弧 | `planning/current-arc.md` 的目标兑现或彻底失败 | 多章 |
 
-合同用 `progress` / `setback` / `reroute` / `expose` / `pause-with-scar` 描述实际推进，不预先当作每章必须演出的结局。行动仍在进行、尚未产生最终结果时可记为 `progress`，不必在切点新增转折。短故事按目标字数写完再看落到哪，不在写前用 `eventStage` 的 `opening` / `middle` / `turn` / `closing` 派戏。旧合同里若已有这些字段，只当作已写正文的事后标记。`endingType` 仍记结局是收束还是开放。`pause-with-scar` 必须已有不可撤销痕迹；`status-quo` 指无效空转，不指场面尚未结束。弧默认保持 `open`。
+合同用 `progress` / `setback` / `reroute` / `expose` / `pause-with-scar` 描述实际推进，不预先当作每章必须演出的结局。行动仍在进行、尚未产生最终结果时可记为 `progress`，不必在切点新增转折。短故事写完再看落到哪，不在写前用 `eventStage` 的 `opening` / `middle` / `turn` / `closing` 派戏。旧合同里若已有这些字段，只当作已写正文的事后标记。`endingType` 仍记结局是收束还是开放。`pause-with-scar` 必须已有不可撤销痕迹；`status-quo` 指无效空转，不指场面尚未结束。弧默认保持 `open`。
 
 ## 未完成合同
 
@@ -49,7 +49,7 @@
 在「继续连载」读完正史、通过校验、确认无阻断决策之后：
 
 1. 读 `canon/laws.md`、`planning/current-arc.md`、上场角色的 `cast/{id}/SKILL.md` 与 `state.json`。
-2. 新事件写合同，弧默认 `open`；同一事件跨章复用上一片仍有效的合同、前卡、角色意图与裁定快照，先核对已提交正文中的新情况。`thisChapterMust` 写正在接续的行动，不预定本章结局；跨章沿用该事件，阶段与回报在切片后按正文核实；短故事不按 `sectionDelivery` 派戏，写完后用正文对照目标字数核对起伏有没有发生。
+2. 新事件写合同，弧默认 `open`；同一事件跨章复用上一片仍有效的合同、前卡、角色意图与裁定快照，先核对已提交正文中的新情况。`thisChapterMust` 写正在接续的行动，不预定本章结局；跨章沿用该事件，阶段与回报在切片后按正文核实；短故事不按 `sectionDelivery` 派戏，写完后连读正文，看兴趣从哪里加深或消退。
 3. 新事件或影响选择的新情况才重新收取意图，按相关人物各自的处境提案。主角的打算不预设别人配合，提案顺序不决定谁先行动。有独立上下文时只向相关角色提供公开事实、此人会知道的法则、自己的 skill/state、合同里的 `publicFactsForCast`。同会话模拟时按文末知情边界核对，不声称真实隔离。角色只输出意图 JSON，写入 `intents/chapter-NNNN/{id}.json`；新情况改变选择时再取意图，不按预设拍数反复发起。
    若成败依赖别人配合、人物明显伤害自己的目标，或刚吃过亏又照做，先按[换到当事人一边](../writing/conflict-and-inference.md#换到当事人一边)核对意图。理由落在已有处境和 `wouldDo`，不另造字段。
 4. 行动合法性或相关规则条件变化时重做裁定；条件未变沿用有效裁定。法则裁判以 `canon/laws.md` 为准，具体人手、资源、地点、制度执行和消息路径查世界正史与当前状态，裁定写入 `ruling.json`。长篇涉及[势力](worldbuilding.md)时，区分组织的打算、能行动的人与此人所知；不把内部推演、传闻或幕后答案直接放进 `publicFactsForCast`。被否决的意图记为试图失败，不得改写成成功。

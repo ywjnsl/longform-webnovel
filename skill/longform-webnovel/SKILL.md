@@ -36,14 +36,14 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 - **不得凑字数**：不足就继续写人物正在做的事，不补语气词、孤字或重复收尾。切前读原稿，切后分别看前片和工作尾稿，碎行不准带入下一章。定稿后按[接缝复核](references/workflow/task-workflows.md#接缝复核)并读前章末与本章首各300有效字，用两处引文和具体判断确认。工具能拦文本残片，不能代替判断剧情是否接得上。
 - 尊重作者确认的故事合同、篇幅模式、人物选择、叙述权限与个人声音。参考作品只提炼可迁移手法，不搬专名、剧情链或标志性表达。
 - `serial` 与 `novella` 以事件为写作单位：先明确接下去发生的这一件事，连续写并实测字数，到约2500个有效字在已写文本中切下一章。2500是切分阈值，不是“写一章约2500字”的创作目标；不预分每章的剧情、拍数或收尾。切点可以在同一场面中途，下一章从断处接续；标题按切出的内容后定。不把细纲逐条扩写成段落。
-- 番茄短故事整篇下限 8000 个有效字，默认目标 10000；达到下限且故事完整时，不为凑默认字数续写。作者另定的更高下限照办。按 [length-modes.md](references/workflow/length-modes.md) 约定目标字数、起草方式、兑现和收尾；长篇按卷规划，[大兑现后从它改变的局面接着写](references/story/continuation-engine.md)；短中篇按 [全书终点与阶段](references/workflow/novella.md) 倒查中段和副线。
+- 番茄短故事[整篇交付](references/workflow/length-modes.md)最低 8000 个有效字，默认不定总长。按故事需要写到主线完整，作者另定的篇幅要求照办；长篇按卷规划，[大兑现后从它改变的局面接着写](references/story/continuation-engine.md)；短中篇按 [全书终点与阶段](references/workflow/novella.md) 倒查中段和副线。
 - 角色是项目内 `cast/{id}/` skill。筹备先对齐正史、角色意图与法则裁定；正文之后才抽取事实更新状态，计划与推断不能提前写成正史。
 - 允许人物没想明白、感受矛盾、关系暂不变化。推进可以跨章落定，不为每场补成长、误判、损失、回报或主题总结。
 - 规则交涉与职业场面保留会改变人物选择的细节，叙述重心由题材和故事合同决定。
 - 正文对白用中文双引号“”。不要用直角引号「」『』。话里再套一句，用单引号‘’。单据、公告和照念出来的原句同样用双引号。
 - **标点分流**（本地交稿约定，不是平台明令禁用）：面向番茄投稿时，省略号 `……` 与破折号 `——` 一律清零，包括对白被打断、高潮长句和单处停顿，改用句号、逗号、下一拍动作或直接截断对白；其他平台沿用各参考里“按人物声音和局部节奏保留”的规则。这条优先级高于 `chapter-craft.md`、`writer-context.md` 与 `prose-naturalization.md` 中所有允许保留破折号或省略号的例外。面向番茄的正文在交稿前必须做一次全文标点清零自检。
 - 叙述、心理、场景和对白都能让故事成立。先顺读，确有阅读损失再选改法，不按词表、句长或检测分数塑造文风。正文阶段按 [writer-context.md](references/writing/writer-context.md) 核对接续、叙述声音和实际阅读问题；定向改稿按 [prose-naturalization.md](references/writing/prose-naturalization.md)。对白像在递话、同声或像在对条款，按任务表「对白」那一行：写手只用 [dialogue-craft.md](references/writing/dialogue-craft.md)。
-- **番茄短故事**先读[短故事写法](references/writing/short-story-craft.md)。从最想讲的瞬间和这个人独有的口气入手，尽早让读者在意一件事。略过无趣的过程，把笔墨留给读者想亲历的那一刻。中段让这份牵挂有变化或加深，不强压低谷；结局兑现主承诺，不强迫人物想通。开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
+- **番茄短故事**先读[动笔这一节](references/writing/short-story-craft.md#从最想讲的那一刻动笔)。写手接着人物的处境往下讲，保留作者约定和必要前因；读者反应、节奏和收口留给写后通读。开篇前几百字连续写，不加节号；这一段写完、场面一转，才用独占一行的 `N、` 分节。
 - 重大方向与既有正史修订按 [approval-policy.md](references/workflow/approval-policy.md) 判断，其余在已授权范围自主完成。
 
 ## 按阶段使用
@@ -88,7 +88,7 @@ description: 创建、规划、续写和修订中文长篇网文、短中篇及�
 
 投番茄的长篇、短故事等在选题和交稿时按[平台发布与内容边界](references/fanqie/fanqie-content-compliance.md)核对相关风险，区别于以下质量建议。
 
-番茄短故事的筹备与编辑还须按 [fanqie-signing-quality.md](references/fanqie/fanqie-signing-quality.md)、[fanqie-character-craft.md](references/fanqie/fanqie-character-craft.md) 核对职责；长篇按番茄投稿时同样使用。面向番茄投稿时，新建、定名、短故事第一节和长篇前三章读 [fanqie-new-book.md](references/fanqie/fanqie-new-book.md)；入口设计再读short-story-information-flow。将选定的近期目标与必要条件交给写手，不把整份课堂检查表放进正文任务。
+番茄短故事在写后顺读再用 [签约质量](references/fanqie/fanqie-signing-quality.md)、[人物刻画](references/fanqie/fanqie-character-craft.md) 和 [新书入口](references/fanqie/fanqie-new-book.md) 复核。专门做选题、定名或入口设计时可提前查相关小节，信息流入口再读 short-story-information-flow。长篇投番茄仍在筹备、前三章及编辑时核对相应要求。质量建议不作为写手的逐场任务。
 
 ## 编辑与交付边界
 

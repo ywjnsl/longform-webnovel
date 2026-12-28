@@ -38,6 +38,6 @@
 
 - `serial`：对白按本章实际阶段看；名场面看当前卷贯穿线，不看章号。
 - `novella`：按全书阶段看（见 [novella.md](../workflow/novella.md)），不按章号分配高光或兑现。
-- `fanqie-short-story`：按已写字数占目标字数的位置看（开篇/中段/翻转/收尾，见 [chapter-polisher.md](../review/chapter-polisher.md)）。对话占比和标点以 [length-modes.md](../workflow/length-modes.md)、[fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md) 为准。
+- `fanqie-short-story`：按实际读到的内容判断（见 [chapter-polisher.md](../review/chapter-polisher.md)）。对话占比和标点以 [length-modes.md](../workflow/length-modes.md)、[fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md) 为准。
 
 资料库口径：2026-09。平台规则与门槛以番茄作者后台当月公告为准。

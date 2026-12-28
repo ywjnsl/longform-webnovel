@@ -53,8 +53,9 @@ def content_chars(text: str) -> int:
     return len(CJK_RE.findall(body)) + len(ASCII_WORD_RE.findall(body))
 
 
-def initialize(path: Path, title: str, *, mode: str = "serial") -> None:
-    run(sys.executable, str(SCRIPTS / "init_project.py"), "--path", str(path), "--title", title, "--style", "fanqie-clean", "--mode", mode)
+def initialize(path: Path, title: str, *, mode: str = "serial", target: int | None = None) -> None:
+    budget = [] if target is None else ["--target-total-chars", str(target)]
+    run(sys.executable, str(SCRIPTS / "init_project.py"), "--path", str(path), "--title", title, "--style", "fanqie-clean", "--mode", mode, *budget)
     for relative in (
         "canon/story-contract.md",
         "canon/characters.md",
@@ -509,22 +510,24 @@ def test_content_based_short_story(base: Path) -> None:
     variants = {"single": [body], "split": [body[:6000], body[6000:9000], body[9000:]], "late": [late]}
     edge = "甲" * 1990 + excerpt[0] + "乙" * 1990 + excerpt[1] + "丙" * 2380 + excerpt[2]
     edge += "丁" * (8000 - content_chars(edge))
-    variants.update(minimum=[edge], default_target=[edge], below=[edge[:-1]], reveal=[late])
+    variants.update(minimum=[edge], no_target=[edge], below=[edge[:-1]], reveal=[late], budget=[edge])
     for name, sections in variants.items():
         project = base / f"content-story-{name}"
         stage = base / "content-stage"
-        initialize(project, "章数由正文决定", mode="fanqie-short-story")
+        target = {"minimum": 8000, "budget": 10000}.get(name)
+        initialize(project, "章数由正文决定", mode="fanqie-short-story", target=target)
         index = read_json(project / "project.json")
-        assert index["shortStory"]["targetTotalChars"] == 10000
-        if name in ("minimum", "below"):
-            index["shortStory"]["targetTotalChars"] = 8000
-            write_json(project / "project.json", index)
+        assert index["shortStory"]["targetTotalChars"] == target
+        if name == "no_target":
+            plain = run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project)).stdout
+            assert "未设目标字数" in plain and "None" not in plain
         assert index["shortStory"]["anchorMode"] == "content" and "plannedSections" not in index["shortStory"]
         plan = json.loads(run(sys.executable, str(SCRIPTS / "plan_cadence.py"), str(project), "--write", "--json").stdout)
         assert plan["timing"] == "reference-only"
         assert [m["milestone"] for m in plan["milestones"] if m["required"]] == ["climax"]
         assert [item["milestone"] for item in plan["milestones"]] == ["preview", "midpoint", "climax"]
-        expected = [2000, 4000, 6400] if name in ("minimum", "below") else [2500, 5000, 8000]
+        assert plan["targetTotalChars"] == target
+        expected = {8000: [2000, 4000, 6400], 10000: [2500, 5000, 8000], None: [None] * 3}[target]
         assert [item["targetChars"] for item in plan["milestones"]] == expected
         assert plan["added"] == 0 and not read_json(project / "state/rewards.json")["beats"]
         # Fulfil the contract and create the final evidence on the actual prose.

@@ -69,7 +69,7 @@
 
 兑现后必须从最终正文提取证据，再把状态改成 `delivered`。不得先把账本写成已兑现，再去凑正文。
 
-默认短故事 `shortStory.anchorMode = "content"`。`plan_cadence.py --json` 的 `timing: "reference-only"` 表示字数只供定位。**完结只必记主回报**（`milestone: "climax"`、`level: "major"`、`status: "delivered"`），可以在最后一句才成立。全文终审仍看前面为什么值得读、主承诺是否兑现。
+默认短故事 `shortStory.anchorMode = "content"`。`plan_cadence.py --json` 的 `timing: "reference-only"` 表示字数只供回读定位。未指定预算时 `targetTotalChars` 与各项 `targetChars` 均为 `null`，不估算位置。**完结只必记主回报**（`milestone: "climax"`、`level: "major"`、`status: "delivered"`），可以在最后一句才成立。全文终审仍看前面为什么值得读、主承诺是否兑现。
 
 有独立进展才选记 `preview`、`midpoint` 或目标不少于 15000 字时提示的 `second-payoff`。读者认出线索、理解加深或关系变化都可以，不把同一次揭晓拆成多项。程序返回的 `required` 区分必记与可选。
 
