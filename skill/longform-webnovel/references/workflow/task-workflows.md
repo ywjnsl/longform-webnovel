@@ -8,11 +8,13 @@
 
 新作构思前、旧稿初读后，先看[共享创作经验](../writing/shared-experience.md)的使用边界与作者偏好，按问题选读笔记。同一会话接着写同一部、资料没变可沿用，换会话或资料变化则重读。改写对读或收到作者反馈后，有新发现按[经验回写](../publishing/performance-feedback.md#每次复盘后怎样更新共享经验)处理。
 
+有了想写的场面或结局，先把它放一放。从最能改变处境的那件事往后想：受影响的人知道多少，凭手里的条件接下来会做什么？也想想不在主角身边的人。若走到这里，原来那场戏已经不可能发生，先换走法；若整篇都得靠旁人碰巧不闻不问才成立，就重想前提。作者指定的场面先找可信的来路，确实冲突时指出取舍，不擅改约定。
+
 ### 构思还只有题材时
 
 不论试写还是建项，若只剩“逆袭”“久别重逢”这样的标签，先换掉一个真正影响选择的条件，比较哪种情形更让人想看下一步。比如都是“失散兄妹相认”，妹妹认出了哥哥却把寻人启事撕掉，和妹妹挨家贴启事、哥哥就跟在后面一张张撕掉，读者牵挂的人和想问的事不同。往后试想当事人为什么这么做，碰面时他最怕听见哪句话。挑人物有理由、后果值得等的一种；只换职业、数额或标题不算换故事。
 
-已有作者想写的瞬间就沿它找前因后果，不重选题。除非作者要方案或涉及未授权的大方向，比较留在筹备，不新增确认、表格或试写任务。
+已有想写的瞬间就从那里出发，不必重选题。除非作者要方案或涉及未授权的大方向，比较留在筹备。
 
 ### 短故事避重
 
@@ -116,7 +118,7 @@ python3 <skill-dir>/scripts/chapter_cut.py <连续草稿> --target 2500 --head <
 4. 沿用最终稿的阅读记录，不用编辑结论倒填读者反应。运行 `repetition_audit.py`，将结果写入 `reviews/第NNNN章-repetition.json`：番茄短故事比较全部较早已提交分节，长篇默认比较最近 5 章。再运行 `prose_lint.py` 写入 `reviews/第NNNN章-lint.json`，并按 [review-system.md](../review/review-system.md) 分离执行网文自然度审稿、编辑审稿和目标读者模拟，写入 `reviews/第NNNN章-review.json`。番茄短故事的编辑诊断必须按 [fanqie-signing-quality.md](../fanqie/fanqie-signing-quality.md) 与 [fanqie-character-craft.md](../fanqie/fanqie-character-craft.md) 核对人物选择、读感和实际后果，整篇再核对结局与篇幅约定。第一节与长篇前三章另按 [fanqie-new-book.md](../fanqie/fanqie-new-book.md) 回答设定微创新、首屏看点、无效开篇花活和枯燥句。写章还要按 [fanqie-consistency.md](../fanqie/fanqie-consistency.md) 回答战力/金钱/规则是否对上法则库、时间地点是否接得上、有没有为爽点降智。自然度 finding 必须引用问题簇的逐字证据并说明读者代价；每个保留的 exact/near 重复 finding 都必须有绑定最终正文哈希的 `repetitionExceptions` 和具体编辑理由。不能根据单个词命中机械重写。作者提供朱雀逐段标红时，按 [prose-naturalization.md](../writing/prose-naturalization.md) 的段落合同执行：未标红段落原样保留；标红段只允许删除、合并或就地改写，禁止扩成新场面，也禁止改成更短的功能金句段。三份报告与自然度对象都必须绑定当前正文 SHA-256。
 5. 若重复、自然度或其他审稿存在阻断项，自动定向修改一次并重新运行指标、重复审计、语言扫描、自然度审稿、编辑审稿和读者模拟。仍有未处置重复、高优先级问题、`needs-revision` 或弃读风险时停止提交；只有符合对应门禁契约的明确例外才可保留。
 6. 从已经通过审查的正文抽取新增事实：人物状态、关系变化、时间地点、资源变化、公开信息、秘密揭示、世界规则实例。变动节点记入 `canon/timeline.md`，真正影响裁定的新法则记入 `canon/laws.md`。长篇按[资料分工](../story/worldbuilding.md#资料放哪儿)在同次暂存中更新相关世界正史或分册，区别局势变化、读者所得与人物所知。传闻只记作传闻。
-7. 在 staging 中更新 `state/story-state.json`，不得删除仍然有效的旧事实。
+7. 在 staging 中更新 `state/story-state.json`，不得删除仍然有效的旧事实。事件已经结束，仍会限制后续行动的局势留在 `worldChanges`，注明来源章；个人处境和关系变化归角色状态。可能发生的反应不当作事实记。
 8. 在 staging 中更新 `state/threads.json`：推进、兑现、转化或延期剧情线；延期必须记录原因和新的兑现窗口。
 9. 在 staging 中更新 `state/rewards.json`。按 [reward-system.md](../story/reward-system.md) 填写回报类型、铺垫章、正文证据、代价、状态变化和冲突/解法模式，并回答「释放与归属」四问：结果是否由承诺对象挣来、收益有没有被无交换拿走、有没有提前打光终局底牌、旧期待有没有付利息。
 10. 在 staging 中更新 `state/cast-arcs.json`：只为本章真实发生的配角选择、人生状态或关系变化追加证据；普通露面不算弧光推进。有人离开当前这段，或到了该回来的时候，同步改他的 `presence`：当前下线但之后还会出现的，写明回到哪条线和哪件事之后；留给后卷或这条线已经说完的，写明卷或原因。同步更新上场角色的 `cast/{id}/state.json`、`contracts/chapter-NNNN.json`、`intents/chapter-NNNN/` 与 `planning/current-arc.md`。弧未闭环则保持 `open`。卡上标明不再出场的人，本章不再写回来。
