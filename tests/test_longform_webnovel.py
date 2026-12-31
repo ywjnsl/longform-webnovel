@@ -1348,6 +1348,10 @@ def test_portable_story(base: Path) -> None:
     cmd = (sys.executable, str(home / SCRIPTS.relative_to(ROOT) / "performance_feedback.py"),
            "--story", str(story), "--input", str(source))
     dry = json.loads(run(*cmd, "--dry-run").stdout)
+    assert dry["stage"] == "check-recommendation" and not (book / "performance").exists()
+    data["recommendationStatus"] = "initial-complete"
+    write_json(source, data)
+    dry = json.loads(run(*cmd, "--dry-run").stdout)
     assert dry["stage"] == "no-demonstrated-bottleneck" and not (book / "performance").exists()
     first = json.loads(run(*cmd).stdout)
     assert first["textSha256"] == hashlib.sha256("第一行\n第二行".encode()).hexdigest()
